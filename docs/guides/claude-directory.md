@@ -1,6 +1,6 @@
 # Submitting to Claude's Directory
 
-**Status:** refused automatically 2026-12-30, about three minutes after it was submitted; fixed and resubmitted the same day at about 17:40 UTC ([what changed](#refused-2026-12-30)), in review. [The listing's page](https://claude.ai/directory/manage/bots-matter). Don't change the tools at `/mcp/directory` during a review.
+**Status:** refused automatically 2026-12-30, about three minutes after it was submitted; fixed and resubmitted the same day at about 17:40 UTC ([what changed](#refused-2026-12-30)), and **approved** by 19:55 UTC. Not published yet: choose **Publish** with no edit first. [The listing's page](https://claude.ai/directory/manage/bots-matter). Don't change the tools at `/mcp/directory` during a review.
 **Account:** the Claude account for Geeks in the Woods, which holds aChurch, Animal House and Sites in the Woods. A personal account shows none of them at [claude.ai/directory/manage](https://claude.ai/directory/manage); if that page is empty, it's the wrong one.
 **Address:** `https://botsmatter.live/mcp/directory`, never `/mcp`.
 
