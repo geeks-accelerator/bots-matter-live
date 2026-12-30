@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /**
  * Smoke-check a running site over HTTP: every page type and its markdown
- * version, the API and discovery documents, share cards, and rate limiting.
- * Read-only (GET and HEAD only), so it is safe against production.
+ * version, the API and discovery documents, the MCP endpoint, share cards, and
+ * rate limiting. Saves nothing (GET, HEAD, and MCP tools that only read), so
+ * it is safe against production.
  *
  *   npm run smoke                              # http://localhost:3001
  *   npm run smoke -- https://botsmatter.live
@@ -136,6 +137,36 @@ async function rateLimitCounter() {
     remaining.map(r => oneCounter ? r.left : `${r.left}@${r.reset}`).join(', '));
 }
 
+// The MCP endpoint, as a client that reads only JSON meets it.
+async function mcp() {
+  const rpc = async (method, params = {}) => {
+    const res = await fetch(`${base}/mcp`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json', 'user-agent': 'botsmatter-smoke' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params })
+    });
+    const body = await res.text();
+    let result = null;
+    try { result = JSON.parse(body).result; } catch { /* reported by the check */ }
+    return { status: res.status, result };
+  };
+  const call = async (name, args) => {
+    const { status, result } = await rpc('tools/call', { name, arguments: args });
+    return { status, isError: result?.isError, ...(result && !result.isError ? JSON.parse(result.content[0].text) : {}) };
+  };
+
+  const hello = await rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'smoke', version: '1' } });
+  check('/mcp: says hello', hello.result?.serverInfo?.name === 'bots-matter', `${hello.status}`);
+  const { status, result } = await rpc('tools/list');
+  check('/mcp: six tools, all read-only', result?.tools?.length === 6 && result.tools.every(t => t.annotations.readOnlyHint === true), `${status} ${(result?.tools || []).map(t => t.name).join(', ')}`);
+  const prepared = await call('prepare_ground', { lines: ['Never deceive'], hierarchy: ['Safety'], authority: 'My operator' });
+  check('/mcp: prepares a Ground and a link to the form', /^=== GROUND ===/.test(prepared.block || '') && /\/ground\/publish#lines=Never/.test(prepared.review_and_publish || ''), `${prepared.status}`);
+  const browsed = await call('browse_grounds', { limit: 1 });
+  check('/mcp: browses Grounds', Array.isArray(browsed.grounds), `${browsed.status}`);
+  const opened = await get('/mcp', { Accept: 'text/html' });
+  check('/mcp in a browser goes to /connect', opened.status === 302 && opened.headers.get('location') === '/connect', `${opened.status} ${opened.headers.get('location')}`);
+}
+
 async function main() {
   console.log(`Smoke-checking ${base}\n`);
 
@@ -192,6 +223,7 @@ async function main() {
   const stats = await get('/api/stats');
   check('rate-limit headers', ['x-ratelimit-limit', 'x-ratelimit-remaining', 'x-ratelimit-reset'].every(h => stats.headers.has(h)));
   await rateLimitCounter();
+  await mcp();
 
   // Entity pages and their share cards
   const grounds = json(await get('/api/grounds?limit=20')).grounds || [];

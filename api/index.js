@@ -27,6 +27,7 @@ const pagesRoute = require('./routes/pages');
 const wellKnownRoute = require('./routes/well-known');
 const openapiRoute = require('./routes/openapi');
 const ogRoute = require('./routes/og');
+const mcpRoute = require('./routes/mcp');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -215,6 +216,11 @@ app.use((req, res, next) => {
   err.type = 'encoding.unsupported';
   next(err);
 });
+
+// The MCP endpoint parses its own bodies, so a bad one is answered as MCP.
+// Directories also look for it at the other addresses.
+app.use('/mcp', mcpRoute);
+app.all(['/sse', '/mcp/sse', '/api/mcp'], (req, res) => res.redirect(308, '/mcp'));
 
 // API middleware
 app.use(express.json({ limit: '100kb' }));

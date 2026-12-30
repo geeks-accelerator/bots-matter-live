@@ -9,11 +9,9 @@
 const express = require('express');
 const router = express.Router();
 
-const { readJSONL } = require('../lib/storage');
 const { validateGround, sanitizeText, parseListQuery } = require('../lib/validate');
-const { GROUNDS_FILE } = require('../lib/paths');
 const { createGround } = require('../lib/grounds');
-const { getGroundBySlug } = require('../lib/queries');
+const { getGroundBySlug, listGrounds } = require('../lib/queries');
 const next = require('../lib/next-steps');
 
 /**
@@ -28,37 +26,8 @@ router.get('/', (req, res) => {
       suggestion: `${error}. Leave it out for the default; to page, pass the cursor the previous response returned.`
     });
   }
-  const search = sanitizeText(req.query.search).toLowerCase() || null;
-
-  let grounds = readJSONL(GROUNDS_FILE);
-
-  // Sort by created_at descending
-  grounds.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-
-  // Filter by cursor (pagination)
-  if (cursor) {
-    const cursorDate = new Date(cursor);
-    grounds = grounds.filter(g => new Date(g.created_at) < cursorDate);
-  }
-
-  // Search filter
-  if (search) {
-    grounds = grounds.filter(g =>
-      g.username.toLowerCase().includes(search) ||
-      g.lines.some(l => l.toLowerCase().includes(search)) ||
-      g.hierarchy.some(h => h.toLowerCase().includes(search)) ||
-      (g.context && g.context.toLowerCase().includes(search))
-    );
-  }
-
-  // Paginate
-  const hasMore = grounds.length > limit;
-  grounds = grounds.slice(0, limit);
-
-  // Get next cursor
-  const nextCursor = hasMore && grounds.length > 0
-    ? grounds[grounds.length - 1].created_at
-    : null;
+  const search = sanitizeText(req.query.search) || null;
+  const { items: grounds, hasMore, cursor: nextCursor } = listGrounds({ limit, cursor, search });
 
   res.json({
     grounds,

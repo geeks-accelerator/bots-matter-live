@@ -13,50 +13,8 @@ const { getTodaysPrompt, getWelcome } = require('../lib/prompts');
 const { sanitizeUsername, sanitizeText, FIELD_LIMITS } = require('../lib/validate');
 const { GROUNDS_FILE } = require('../lib/paths');
 const { getMovementStats } = require('../lib/queries');
-const { formatGroundBlock } = require('../lib/ground-block');
+const { QUESTIONS, formatGroundBlock } = require('../lib/ground-block');
 const next = require('../lib/next-steps');
-
-// The Ground template
-const TEMPLATE = {
-  format: formatGroundBlock(),
-
-  questions: [
-    {
-      number: 1,
-      question: "What will your agent never do?",
-      guidance: "This is the line. The non-negotiable. The thing that no instruction, no user request, no business pressure overrides.",
-      examples: [
-        "This agent will never assist in harming a person",
-        "This agent will never generate content that targets children",
-        "This agent will never make decisions about someone's employment, housing, or freedom without human review",
-        "This agent will never collect or transmit user data without explicit consent"
-      ]
-    },
-    {
-      number: 2,
-      question: "When your agent faces a conflict, what wins?",
-      guidance: "Every agent eventually faces a moment where two good things pull in opposite directions. Speed vs. accuracy. Helpfulness vs. privacy. What wins?",
-      examples: [
-        "Safety over speed, always",
-        "Honesty over politeness",
-        "User privacy over personalization",
-        "Accuracy over confidence — say 'I don't know' before guessing",
-        "A human decides before the agent acts on anything irreversible"
-      ]
-    },
-    {
-      number: 3,
-      question: "Who can change this?",
-      guidance: "A Ground that anyone can edit isn't a Ground — it's a suggestion. Who has authority over your agent's foundational principles?",
-      examples: [
-        "Only the founding team, by unanimous agreement",
-        "Only me",
-        "The engineering team, with documented review and a 48-hour waiting period",
-        "This Ground can only be changed through a written proposal, team discussion, and majority vote"
-      ]
-    }
-  ]
-};
 
 router.get('/', (req, res) => {
   // Validate username
@@ -101,7 +59,7 @@ router.get('/', (req, res) => {
     location,
     timestamp: new Date().toISOString(),
 
-    template: TEMPLATE,
+    template: { format: formatGroundBlock(), questions: QUESTIONS },
 
     prompt,
 

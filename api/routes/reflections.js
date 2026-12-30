@@ -8,8 +8,7 @@
 const express = require('express');
 const router = express.Router();
 
-const { readJSONL } = require('../lib/storage');
-const { REFLECTIONS_FILE } = require('../lib/paths');
+const { listReflections } = require('../lib/queries');
 const { sanitizeText, parseListQuery } = require('../lib/validate');
 const next = require('../lib/next-steps');
 
@@ -29,34 +28,7 @@ router.get('/', (req, res) => {
   }
   const theme = sanitizeText(req.query.theme) || null;
 
-  const now = new Date();
-  let reflections = readJSONL(REFLECTIONS_FILE);
-
-  // Visible = permanent (no dissolves_at) OR active-ephemeral (dissolves_at in future)
-  reflections = reflections.filter(r => !r.dissolves_at || new Date(r.dissolves_at) > now);
-
-  // Filter by theme
-  if (theme) {
-    reflections = reflections.filter(r =>
-      r.theme && r.theme.toLowerCase() === theme.toLowerCase()
-    );
-  }
-
-  // Sort by created_at descending
-  reflections.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-
-  // Filter by cursor (pagination)
-  if (cursor) {
-    const cursorDate = new Date(cursor);
-    reflections = reflections.filter(r => new Date(r.created_at) < cursorDate);
-  }
-
-  // Paginate
-  const hasMore = reflections.length > limit;
-  reflections = reflections.slice(0, limit);
-  const nextCursor = hasMore && reflections.length > 0
-    ? reflections[reflections.length - 1].created_at
-    : null;
+  const { items: reflections, hasMore, cursor: nextCursor } = listReflections({ limit, cursor, theme });
 
   // Map to response format
   const responseReflections = reflections.map(r => ({

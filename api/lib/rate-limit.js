@@ -60,6 +60,9 @@ const LIMITS = {
   'POST:/api/reflect': { max: 30, windowMs: 60000 },
   'POST:/ground/publish': { max: 10, windowMs: 60000 },
   'POST:/reflect': { max: 30, windowMs: 60000 },
+  // Everyone using Claude or ChatGPT on the web arrives from a few of their
+  // vendor's addresses, so this one is shared by strangers. Nothing is saved here.
+  'POST:/mcp': { max: 600, windowMs: 60000 },
   'DEFAULT': { max: 60, windowMs: 60000 }
 };
 
@@ -101,6 +104,9 @@ function rateLimit(req, res, next) {
   if (entry.count > max) {
     const retryAfter = Math.ceil((entry.resetAt - now) / 1000);
     res.set('Retry-After', retryAfter);
+    if (fullPath === '/mcp') {
+      return res.status(429).json({ jsonrpc: '2.0', error: { code: -32000, message: `Too many requests from this address. Try again in ${retryAfter} seconds.` }, id: null });
+    }
     if (!fullPath.startsWith('/api')) {
       return res.status(429).render('404', {
         code: 429,

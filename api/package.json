@@ -8,6 +8,7 @@
     "dev": "node --env-file-if-exists=../.env --watch index.js"
   },
   "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
     "@resvg/resvg-js": "^2.6.2",
     "compression": "^1.8.2",
     "cors": "^2.8.5",
@@ -16,5 +17,8 @@
     "jpeg-js": "^0.4.4",
     "marked": "^18.4.0",
     "satori": "^0.64.3"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.6.0"
   }
 }

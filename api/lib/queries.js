@@ -71,32 +71,49 @@ function getRecentGrounds(limit = 5) {
 }
 
 function getRecentReflections(limit = 20, theme = null) {
-  return readVisibleReflections()
-    .filter(r => matchesTheme(r, theme))
-    .sort(byNewest)
-    .slice(0, limit);
+  return reflectionsOnTheme(theme).slice(0, limit);
+}
+
+/**
+ * Grounds newest first, matching `search` in username, lines, hierarchy or context.
+ */
+function searchGrounds(search) {
+  const grounds = readGrounds().sort(byNewest);
+  if (!search) return grounds;
+  const q = search.toLowerCase();
+  return grounds.filter(g =>
+    g.username.toLowerCase().includes(q) ||
+    g.lines.some(l => l.toLowerCase().includes(q)) ||
+    g.hierarchy.some(h => h.toLowerCase().includes(q)) ||
+    (g.context && g.context.toLowerCase().includes(q))
+  );
+}
+
+function reflectionsOnTheme(theme) {
+  return readVisibleReflections().filter(r => matchesTheme(r, theme)).sort(byNewest);
 }
 
 function getGroundsPage(page = 1, perPage = 10, search = null) {
-  let grounds = readGrounds().sort(byNewest);
-  if (search) {
-    const q = search.toLowerCase();
-    grounds = grounds.filter(g =>
-      g.username.toLowerCase().includes(q) ||
-      g.lines.some(l => l.toLowerCase().includes(q)) ||
-      g.hierarchy.some(h => h.toLowerCase().includes(q)) ||
-      (g.context && g.context.toLowerCase().includes(q))
-    );
-  }
-  return paginate(grounds, page, perPage);
+  return paginate(searchGrounds(search), page, perPage);
 }
 
 function getReflectionsPage(page = 1, perPage = 12, theme = null) {
-  const reflections = readVisibleReflections()
-    .filter(r => matchesTheme(r, theme))
-    .sort(byNewest);
-  return paginate(reflections, page, perPage);
+  return paginate(reflectionsOnTheme(theme), page, perPage);
 }
+
+/**
+ * The next `limit` items after `cursor` (the created_at of the last item
+ * already seen), for the API and the MCP tools. `cursor` is null at the end.
+ */
+function after(items, { limit, cursor }) {
+  const rest = cursor ? items.filter(x => new Date(x.created_at) < new Date(cursor)) : items;
+  const page = rest.slice(0, limit);
+  const hasMore = rest.length > limit;
+  return { items: page, hasMore, cursor: hasMore && page.length ? page[page.length - 1].created_at : null };
+}
+
+const listGrounds = ({ limit, cursor, search }) => after(searchGrounds(search), { limit, cursor });
+const listReflections = ({ limit, cursor, theme }) => after(reflectionsOnTheme(theme), { limit, cursor });
 
 function getActiveThemes() {
   const themes = new Set(readVisibleReflections().map(r => r.theme).filter(Boolean));
@@ -190,6 +207,8 @@ module.exports = {
   getRecentReflections,
   getGroundsPage,
   getReflectionsPage,
+  listGrounds,
+  listReflections,
   getActiveThemes,
   getAgentByUsername,
   getAllAgents,
