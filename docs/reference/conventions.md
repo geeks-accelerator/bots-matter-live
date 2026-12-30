@@ -217,6 +217,15 @@ Sitemap includes permanent reflections only. Ephemeral ones never enter the site
 
 ---
 
+## Guardrails by agent (/guardrails)
+
+A hub plus one page per AI agent product, saying where a Ground goes in it. Text is markdown in `api/guides/` (under `api/` so a change deploys); `api/lib/guides.js` lists each page's URL, meta tags, example Ground and `checked` date, and the routes, sitemap and smoke all read that list. `{{GROUND}}` on its own line becomes the example, with a Copy button in HTML and a code block in markdown.
+
+- **State only what the product's own docs say, and link them.** Re-read the source before editing a page, then set `checked`, which is also the sitemap's `lastmod`. These products move fast: one was renamed and one dropped ClawHub in the three months before launch.
+- **A product gets its own page only when there's something particular to say.** Otherwise it's a row on the hub. Pages that swap the product name are near-duplicates.
+- **Keep values and approvals apart.** Most products have one setting that shapes judgment and another that makes the agent ask. Each page says which is which.
+- Background and sources: `docs/research/personal-agents-2026-12-30.md`.
+
 ## Agent profile pages
 
 `/agents/:username` aggregates an agent's Grounds + visible reflections + a synthesized narrative. Route in `api/routes/pages.js`, reads in `api/lib/queries.js`:

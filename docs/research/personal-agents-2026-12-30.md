@@ -11,7 +11,7 @@
 | Product | Status | Where standing rules go | Installs our skills? |
 |---|---|---|---|
 | **OpenAI dots** | Announced 2026-09-29. Global on Plus, Pro and Business since 12-14; on by default in Enterprise ([launch](https://openai.com/index/introducing-dots/)) | The dot's own custom instructions, which OpenAI calls "an AGENTS.md for how you work" ([guide](https://developers.openai.com/training/walkthroughs/dots/personalize)): tell it in chat, or on mobile **Customize > Behavior** ([controls](https://learn.chatgpt.com/docs/dots/controls)) | Uses plugins on the account; whether an uploaded skill runs in the dot's cloud is not documented |
-| **Claude Duet** (Anthropic) | Preview 2026-10-21, open since 12-10. Pro, Max, Ultra, Team. Not UK, EEA or Switzerland ([help](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet)) | **Settings > Rules**, or in chat. The documented examples are about when it asks first | Yes: skills in the Claude account carry over |
+| **Claude Duet** (Anthropic) | Preview 2026-10-21, open since 12-10. Pro, Max, Ultra, Team. Not UK, EEA or Switzerland ([help](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet)) | **Settings > Your Claude > Instructions**, account-wide ([help](https://support.claude.com/en/articles/10185728-use-claude-s-personalization-features)). **Settings > Rules** is for steps it may take without asking, so it isn't the place for values | Yes: skills in the Claude account carry over |
 | **Meta Muse** | US 2026-09-08, EU 12-07 ([launch](https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/)). Free tier | An editable **`Soul.md`**: Assistant icon > **Identity > Soul**. Meta says it holds "core truths, boundaries, and personality" ([help](https://www.meta.com/help/superintelligence/2225571704857152/)) | No: skills are Meta's own |
 | **Grok Bot** (xAI) | Beta since 2026-08-11. X Premium, Super or Ultra ([launch](https://grok.com/news/introducing-grok-bot)). Not built on OpenClaw as far as found; has an OpenClaw importer | Tell it in chat to remember. No file, no instructions field for personal Bots ([bots](https://docs.grok.com/grok-bot/bots)). *Secondary:* only the newest few thousand characters of memory load each turn | Skills exist; no documented SKILL.md or URL install |
 | **Gemini** Task and Agent (Google) | "Gemini Spark" (2026-05-19) was renamed Task; an Agent followed 12-14 ([notes](https://gemini.google/release-notes/)) | **Settings > Personal Intelligence > Instructions for Gemini**. They expire after 18 months at most ([help](https://support.google.com/gemini/answer/16598625)) | Yes: upload a `SKILL.md`, but its scripts can't call external sites ([help](https://support.google.com/gemini/answer/17094296)) |
@@ -31,9 +31,9 @@ Nobody needs their agent to call our API for this. The form at `/ground/publish`
 
 ## Problems this found in what we publish
 
-Both confirmed against the projects' docs on 2026-12-30. Not fixed yet.
+Both confirmed against the projects' docs on 2026-12-30, and fixed the same day in `c9f4699`.
 
-1. **OpenClaw subagents don't see a Ground in `SOUL.md`.** "Subagents get only `AGENTS.md`" ([system prompt](https://docs.openclaw.ai/concepts/system-prompt)), except on the Codex harness. `skills/system-prompt-guardrails/SKILL.md` lists `SOUL.md` first. It should be `AGENTS.md`.
+1. **OpenClaw subagents don't see a Ground in `SOUL.md`.** "Subagents get only `AGENTS.md`" ([system prompt](https://docs.openclaw.ai/concepts/system-prompt)), except on the Codex harness. `skills/system-prompt-guardrails/SKILL.md` listed `SOUL.md` first; since 1.0.2 it says `AGENTS.md`.
 2. **Hermes refuses ClawHub** since 2026-12-23 ([PR](https://github.com/NousResearch/hermes-agent/pull/175162)), so `clawhub install` doesn't serve its users. By its docs this should work (untested): `hermes skills install https://botsmatter.live/skills/ethics-guardrails/SKILL.md`. Its `well-known:` source expects `/.well-known/skills/`; we serve `/.well-known/agent-skills/`.
 
 ## Search openings
@@ -55,6 +55,8 @@ One US search tool, one day. Indicative only, and no search volumes were availab
 None of the three third-party rule guides opened says who may change the rules, and none properly handles conflicting values. Those are two of a Ground's three questions.
 
 ## Recommendation
+
+*Built as recommended, at `/guardrails`.*
 
 One hub page listing every product above with its exact location, plus a full page only where there is something specific to say:
 

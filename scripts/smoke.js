@@ -13,6 +13,7 @@
  */
 
 const { RETIRED_CARD_PATHS } = require('../api/lib/og-images');
+const { GUIDES } = require('../api/lib/guides');
 
 const base = (process.argv[2] || 'http://localhost:3001').replace(/\/$/, '');
 
@@ -138,11 +139,11 @@ async function rateLimitCounter() {
 async function main() {
   console.log(`Smoke-checking ${base}\n`);
 
-  for (const path of ['/', '/ground', '/ground/publish', '/grounds', '/reflections', '/reflect', '/agents', '/skills', '/docs/api']) {
+  for (const path of ['/', '/ground', '/ground/publish', '/grounds', '/reflections', '/reflect', '/agents', '/skills', '/docs/api', ...GUIDES.map(g => g.path)]) {
     await page(path);
   }
   await page('/grounds/does-not-exist', { status: 404 });
-  for (const path of ['/index.md', '/ground.md', '/grounds.md', '/docs/api.md']) await markdown(path);
+  for (const path of ['/index.md', '/ground.md', '/grounds.md', '/docs/api.md', ...GUIDES.map(g => `${g.path}.md`)]) await markdown(path);
   // auth.md says there's no authentication (readiness A4, 2026-11-17).
   const auth = await get('/auth.md');
   check('/auth.md: markdown saying there is no authentication', auth.status === 200 && type(auth).startsWith('text/markdown') && /There is none/.test(auth.text()), `${auth.status} ${type(auth)}`);

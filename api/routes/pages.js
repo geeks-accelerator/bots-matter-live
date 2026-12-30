@@ -18,6 +18,7 @@ const { prefersMarkdown, sendMarkdown, setVaryAccept } = require('../lib/content
 const { rateLimit } = require('../lib/rate-limit');
 const { renderMarkdownToHtml, headingId } = require('../lib/markdown-html');
 const mdr = require('../lib/markdown-renderers');
+const { GUIDES } = require('../lib/guides');
 const { buildAgentNarrative } = require('../lib/narrative');
 const {
   getGroundBySlug,
@@ -455,6 +456,20 @@ router.get('/agents/:username', (req, res) => {
 });
 
 /**
+ * GET /guardrails and /guardrails/<product> - Where a Ground goes in each AI
+ * agent product. Text in api/guides/, the list in lib/guides.js.
+ */
+for (const guide of GUIDES) {
+  router.get(guide.path, (req, res) => {
+    if (prefersMarkdown(req)) {
+      return sendMarkdown(res, mdr.renderGuideMarkdown(guide));
+    }
+    setVaryAccept(res);
+    res.render('guide', { guide, html: renderMarkdownToHtml(guide.markdown) });
+  });
+}
+
+/**
  * GET /docs/api - Rendered API documentation
  */
 router.get('/docs/api', (req, res) => {
@@ -500,7 +515,7 @@ router.get('/sitemap.xml', (req, res) => {
 
   res.set('Content-Type', 'application/xml');
   res.setHeader('Cache-Control', 'public, max-age=3600');
-  res.render('sitemap', { grounds, reflections, agents });
+  res.render('sitemap', { grounds, reflections, agents, guides: GUIDES });
 });
 
 module.exports = router;

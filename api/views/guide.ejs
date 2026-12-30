@@ -1,0 +1,67 @@
+<%
+const extraStyles = `
+  .guide {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 8rem 2rem 6rem;
+  }
+
+  .guide .template-block { margin-bottom: 1rem; }
+  .guide .copy-btn { margin-bottom: 2rem; }
+
+  .guide-checked {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border);
+    padding-top: 1.5rem;
+    margin-top: 4rem;
+  }
+
+  @media (max-width: 768px) {
+    .guide { padding: 6rem 1.5rem 4rem; }
+  }
+`;
+
+// The markdown holds {{GROUND}} on a line of its own; here it becomes the
+// site's GROUND block with a Copy button.
+const example = guide.ground ? `
+  <div class="template-block" id="guide-ground">${groundBlock.groundBlockHtml(groundBlock.formatGroundBlock(guide.ground), escapeHtml)}</div>
+  <button class="copy-btn" data-copy-target="guide-ground">Copy this Ground</button>` : '';
+const content = html.replace('<p>{{GROUND}}</p>', () => example);
+
+const url = 'https://botsmatter.live' + guide.path;
+const crumbs = [['Home', '/'], ['Guardrails by agent', '/guardrails']];
+if (guide.path !== '/guardrails') crumbs.push([guide.name, guide.path]);
+%>
+
+<%- include('layouts/base', {
+  title: guide.title,
+  description: guide.description,
+  keywords: guide.keywords,
+  canonicalUrl: url,
+  ogType: 'article',
+  ogImage: ogImages.ground(),
+  activePage: 'ground',
+  structuredData: [
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": guide.title,
+      "description": guide.description,
+      "url": url,
+      "image": ogImages.ground().url,
+      "dateModified": guide.checked,
+      "author": { "@type": "Organization", "name": "Geeks in the Woods" },
+      "potentialAction": [jsonld.publishGroundAction()]
+    },
+    jsonld.breadcrumbJsonLd(crumbs)
+  ],
+  extraStyles: extraStyles,
+  body: `
+<article class="guide docs-content">
+  ${content}
+  <p class="guide-checked">Written from each product's own documentation, last checked on ${format.formatDate(guide.checked)}. We haven't run every step in the apps, and these products change often. If something has moved, <a href="https://github.com/geeks-accelerator/bots-matter-live/issues">tell us</a>.</p>
+</article>
+`
+}) %>

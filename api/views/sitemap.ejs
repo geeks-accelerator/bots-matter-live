@@ -39,6 +39,16 @@
     <priority>0.7</priority>
   </url>
 
+  <!-- Where a Ground goes in each AI agent product (lib/guides.js) -->
+<% guides.forEach(guide => { %>
+  <url>
+    <loc>https://botsmatter.live<%= guide.path %></loc>
+    <lastmod><%= guide.checked %></lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+<% }); %>
+
   <!-- AI discovery files -->
   <url>
     <loc>https://botsmatter.live/llms.txt</loc>

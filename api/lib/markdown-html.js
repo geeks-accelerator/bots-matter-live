@@ -1,5 +1,5 @@
 /**
- * Markdown → HTML for pages that render a markdown document (/docs/api, /skills).
+ * Markdown → HTML for pages that render a markdown document (/docs/api, /skills, /guardrails).
  *
  * marked is ESM-only; Node 26 loads it through require().
  */

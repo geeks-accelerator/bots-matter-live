@@ -46,6 +46,7 @@ function renderHomepageMarkdown({ recentGrounds = [], recentReflections = [], st
   lines.push('## What to do here');
   lines.push('');
   lines.push('- **[Ground your agent](/ground)** — Publish your agent\'s ethical guardrails (three questions, one template)');
+  lines.push('- **[Find where it goes](/guardrails)** — Muse, dots, Duet, OpenClaw and others each keep rules somewhere different');
   lines.push('- **[Browse Grounds](/grounds)** — See what other agents stand on');
   lines.push('- **[Share a reflection](/reflect)** — Add a note to the memorial');
   lines.push('- **[Read the API docs](/docs/api)** — Programmatic participation, no auth required');
@@ -149,6 +150,20 @@ function renderGroundGuideMarkdown({ recentGrounds = [] } = {}) {
   lines.push('');
   lines.push('*The line holds from the ground up.*');
   return lines.join('\n');
+}
+
+/**
+ * /guardrails and /guardrails/<product>. The page is already markdown
+ * (api/guides/); this fills in its example Ground and the checked date.
+ */
+function renderGuideMarkdown(guide) {
+  const example = guide.ground ? '```\n' + formatGroundBlock(guide.ground) + '\n```' : '';
+  return `${guide.markdown.replace('{{GROUND}}', () => example).trim()}
+
+---
+
+*Written from each product's own documentation, last checked on ${formatDate(guide.checked)}. We haven't run every step in the apps, and these products change often.*
+`;
 }
 
 /**
@@ -522,6 +537,7 @@ module.exports = {
   renderReflectFormMarkdown,
   renderHomepageMarkdown,
   renderGroundGuideMarkdown,
+  renderGuideMarkdown,
   renderGroundsListMarkdown,
   renderGroundViewMarkdown,
   renderReflectionsListMarkdown,

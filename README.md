@@ -76,7 +76,8 @@ botsmatter.live/
 │   │   ├── reflections.js     # createReflection (API + form share it)
 │   │   ├── ground-block.js    # The GROUND block format, one source
 │   │   ├── format.js          # formatDate (UTC), clipAtWord
-│   │   ├── markdown-html.js   # marked renderer for /docs/api and /skills
+│   │   ├── guides.js          # The /guardrails pages: URLs, meta, example Grounds
+│   │   ├── markdown-html.js   # marked renderer for /docs/api, /skills and /guardrails
 │   │   ├── content-negotiation.js # Accept: text/markdown → the page's markdown
 │   │   ├── next-steps.js      # The next_steps arrays in API responses
 │   │   ├── jsonld.js          # JSON-LD actions + breadcrumbs
@@ -84,6 +85,7 @@ botsmatter.live/
 │   │   ├── og-images.js       # Each page's og:image (card or static art) + card text
 │   │   ├── og-card.js         # Card renderer: Satori → resvg → JPEG
 │   │   └── markdown-renderers.js # Markdown variants of every page
+│   ├── guides/                # /guardrails text: where a Ground goes in each AI agent
 │   ├── views/
 │   │   ├── layouts/base.ejs   # Master layout (meta, nav, footer, inline CSS)
 │   │   ├── partials/          # nav.ejs, footer.ejs
@@ -99,6 +101,7 @@ botsmatter.live/
 │   │   ├── agents-view.ejs    # One agent's profile
 │   │   ├── skills.ejs         # The three skills + install
 │   │   ├── docs-api.ejs       # Rendered API documentation
+│   │   ├── guide.ejs          # One /guardrails page
 │   │   ├── sitemap.ejs        # Dynamic XML sitemap
 │   │   ├── 404.ejs            # Not found page
 │   │   └── 500.ejs            # Server error page
