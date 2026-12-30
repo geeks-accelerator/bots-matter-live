@@ -197,6 +197,10 @@ async function main() {
   check('unknown /api path: JSON 404 with a suggestion, no-store', missing.status === 404 && !!json(missing).suggestion && noStore(missing), cacheControl(missing));
   const noWellKnown = await get('/.well-known/agent.json');
   check('unknown /.well-known path: JSON 404 naming the entry points, no-store', noWellKnown.status === 404 && !!json(noWellKnown).entry_points && noStore(noWellKnown), `${noWellKnown.status} ${cacheControl(noWellKnown)}`);
+  for (const path of ['/.well-known/openai-apps-challenge', '/.well-known/mcp-registry-auth']) {
+    const proof = await get(path);
+    check(`${path}: a domain proof, as plain text`, proof.status === 200 && (proof.headers.get('content-type') || '').startsWith('text/plain'), `${proof.status} ${proof.headers.get('content-type')}`);
+  }
   const wrongMethod = await get('/api/reflect');
   check('GET on a POST endpoint: JSON 405 with Allow', wrongMethod.status === 405 && wrongMethod.headers.get('allow') === 'POST' && !!json(wrongMethod).suggestion, `${wrongMethod.status}`);
   const openapi = await get('/openapi.json');

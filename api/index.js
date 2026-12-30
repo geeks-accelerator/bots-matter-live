@@ -136,6 +136,10 @@ const STATIC_OPTIONS = {
   setHeaders: (res, filePath) => {
     const ext = path.extname(filePath).toLowerCase();
 
+    // The domain proofs in .well-known/ have no extension, which would make
+    // them downloads. OpenAI and the MCP Registry read them as text.
+    if (!ext) res.type('text/plain');
+
     // No name in public/ carries a hash, so nothing here is immutable (the
     // caching standard, 3: a year on a fixed name can't be recalled). Images
     // and icons keep a day; robots.txt, llms.txt and the discovery files an

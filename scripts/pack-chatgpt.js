@@ -60,7 +60,7 @@ const files = {
   },
   'mcp.json': {
     $schema: 'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json',
-    mcpServers: { [plugin.name]: { type: 'streamable-http', url: registry.remotes[0].url } }
+    mcpServers: { [plugin.name]: { type: 'streamable-http', url: registry.remotes[0].url, extensions: { 'com.openai': { auth: { type: 'none' } } } } }
   }
 };
 

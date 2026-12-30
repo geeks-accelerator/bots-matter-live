@@ -1,6 +1,6 @@
 # Submitting to ChatGPT's Plugin Directory
 
-**Status:** prepared 2026-12-30, not submitted. Rules read that day at [OpenAI's submission guide](https://developers.openai.com/plugins/deploy/submission) and [plugin guidelines](https://developers.openai.com/apps-sdk/app-submission-guidelines).
+**Status:** version 1.0.0 uploaded as a draft 2026-12-30, not submitted. Rules read that day at [OpenAI's submission guide](https://developers.openai.com/plugins/deploy/submission) and [plugin guidelines](https://developers.openai.com/apps-sdk/app-submission-guidelines).
 **Account:** the `twins` account, publishing as the verified organization Geeks in the Woods. aChurch, Animal House and Sites in the Woods were submitted from the same organization.
 
 The listing and test cases are `plugin/chatgpt.json`, the skill is `plugin/skills/`, and `npm run chatgpt:pack` checks OpenAI's limits and writes `dist/bots-matter-chatgpt.zip`.
