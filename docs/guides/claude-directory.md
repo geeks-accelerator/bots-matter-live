@@ -1,6 +1,6 @@
 # Submitting to Claude's Directory
 
-**Status:** built, not submitted yet.
+**Status:** submitted 2026-12-30, in review: [the listing's page](https://claude.ai/directory/manage/bots-matter). All six tools were run from Claude first. The answer goes by email to the account's primary contact. Don't change the tools at `/mcp/directory` during the review.
 **Account:** the Claude account for Geeks in the Woods, which holds aChurch, Animal House and Sites in the Woods. A personal account shows none of them at [claude.ai/directory/manage](https://claude.ai/directory/manage); if that page is empty, it's the wrong one.
 **Address:** `https://botsmatter.live/mcp/directory`, never `/mcp`.
 
@@ -27,7 +27,7 @@ Claude's review refused aChurch (2026-12-12) and Sites in the Woods (2026-12-16)
 > No account is needed. The tools receive only what they are sent, never the conversation. No other AI model is involved.
 
 - **Links:** docs `/connect`, privacy `/privacy`, terms `/terms`, support hello@geeksinthewoods.com
-- **Use cases:** the three prompts on `/connect`. Prerequisites: none. Read and write.
+- **Use cases:** the three prompts on `/connect`. Prerequisites: none. Read and write. **Category:** Development tools.
 - **Authentication:** none. **Data:** our own API, no health data, no sponsored content.
 - **For the reviewer:** "No account or sign-in. Two tools save something: publish_ground and share_reflection. Each saves an unlisted page at a random address and returns the link. The page is in no list, search, profile, sitemap or API, and is noindex. To check, publish a Ground, open the link, then look for it with browse_grounds and get_agent: neither finds it. Both are marked destructive because there is no self-service delete."
 
@@ -35,8 +35,8 @@ Claude's review refused aChurch (2026-12-12) and Sites in the Woods (2026-12-16)
 
 1. Deploy, then run `npm run smoke -- https://botsmatter.live`.
 2. In the Geeks in the Woods account, choose **Submit new**, **MCP connector**, and add the address above as a custom connector.
-3. Run all six tools from Claude in that account. The form asks you to confirm it.
-4. Fill in the form from the listing above. Read the seven compliance statements before ticking them.
+3. Run all six tools from Claude in that account. The form asks you to confirm it. Claude asks a person before each publishing tool, so someone has to be there to allow it.
+4. Fill in the form from the listing above. Read the compliance statements before ticking them (six on 2026-12-30).
 5. After approval, choose **Publish**, with no edit first.
 
-The form's ten steps and what each refused are in aChurch's `docs/guides/mcp-directory-listings.md`. A refused listing can be edited and sent again, which gives up its one appeal.
+The form had seven steps on 2026-12-30. What earlier ones refused is in aChurch's `docs/guides/mcp-directory-listings.md`. A refused listing can be edited and sent again, which gives up its one appeal.
