@@ -1,0 +1,66 @@
+# Always-On Personal Agents: Where a Ground Goes
+
+**Researched:** 2026-12-30, from each company's own pages unless marked *secondary*. No product was tested hands-on.
+**Question:** Which personal agents exist besides OpenClaw, and which deserve a page on botsmatter.live?
+**Shelf life:** Short. In three months "Gemini Spark" became "Task", Duet left preview, and Hermes dropped ClawHub. Re-check a product's page before writing about it.
+
+---
+
+## The products
+
+| Product | Status | Where standing rules go | Installs our skills? |
+|---|---|---|---|
+| **OpenAI dots** | Announced 2026-09-29. Global on Plus, Pro and Business since 12-14; on by default in Enterprise ([launch](https://openai.com/index/introducing-dots/)) | The dot's own custom instructions, which OpenAI calls "an AGENTS.md for how you work" ([guide](https://developers.openai.com/training/walkthroughs/dots/personalize)): tell it in chat, or on mobile **Customize > Behavior** ([controls](https://learn.chatgpt.com/docs/dots/controls)) | Uses plugins on the account; whether an uploaded skill runs in the dot's cloud is not documented |
+| **Claude Duet** (Anthropic) | Preview 2026-10-21, open since 12-10. Pro, Max, Ultra, Team. Not UK, EEA or Switzerland ([help](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet)) | **Settings > Rules**, or in chat. The documented examples are about when it asks first | Yes: skills in the Claude account carry over |
+| **Meta Muse** | US 2026-09-08, EU 12-07 ([launch](https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/)). Free tier | An editable **`Soul.md`**: Assistant icon > **Identity > Soul**. Meta says it holds "core truths, boundaries, and personality" ([help](https://www.meta.com/help/superintelligence/2225571704857152/)) | No: skills are Meta's own |
+| **Grok Bot** (xAI) | Beta since 2026-08-11. X Premium, Super or Ultra ([launch](https://grok.com/news/introducing-grok-bot)). Not built on OpenClaw as far as found; has an OpenClaw importer | Tell it in chat to remember. No file, no instructions field for personal Bots ([bots](https://docs.grok.com/grok-bot/bots)). *Secondary:* only the newest few thousand characters of memory load each turn | Skills exist; no documented SKILL.md or URL install |
+| **Gemini** Task and Agent (Google) | "Gemini Spark" (2026-05-19) was renamed Task; an Agent followed 12-14 ([notes](https://gemini.google/release-notes/)) | **Settings > Personal Intelligence > Instructions for Gemini**. They expire after 18 months at most ([help](https://support.google.com/gemini/answer/16598625)) | Yes: upload a `SKILL.md`, but its scripts can't call external sites ([help](https://support.google.com/gemini/answer/17094296)) |
+| **OpenClaw** | Open source, self-hosted | `AGENTS.md` for rules, `SOUL.md` for persona ([workspace](https://docs.openclaw.ai/concepts/agent-workspace)) | Yes, from ClawHub |
+| **Hermes Agent** (Nous Research) | Open source, self-hosted | `~/.hermes/SOUL.md` for identity; one project file, `AGENTS.md` among them ([context files](https://hermesagent.com/docs/user-guide/features/context-files)) | Yes, from a direct `SKILL.md` URL; not from ClawHub |
+
+## What they have in common
+
+Most now split two things a Ground holds together:
+
+- **Values:** what the agent cares about and what wins in a conflict. These go in instructions, memory or a soul file, and the model follows them by judgment.
+- **Enforced approvals:** which actions need a yes first. Dots (**Custom rules**), Duet (**Rules**), Grok Bot (**Auto-review > Custom rules**) and Muse (**Permissions**) have a separate setting.
+
+A useful page tells the reader which part of their Ground goes in which. A hard line about an *action* ("never send money") belongs in both.
+
+Nobody needs their agent to call our API for this. The form at `/ground/publish` builds the block for a person to paste. Whether dots, Duet, Muse or Grok Bot can POST to `/api/grounds` themselves is not documented and is untested.
+
+## Problems this found in what we publish
+
+Both confirmed against the projects' docs on 2026-12-30. Not fixed yet.
+
+1. **OpenClaw subagents don't see a Ground in `SOUL.md`.** "Subagents get only `AGENTS.md`" ([system prompt](https://docs.openclaw.ai/concepts/system-prompt)), except on the Codex harness. `skills/system-prompt-guardrails/SKILL.md` lists `SOUL.md` first. It should be `AGENTS.md`.
+2. **Hermes refuses ClawHub** since 2026-12-23 ([PR](https://github.com/NousResearch/hermes-agent/pull/175162)), so `clawhub install` doesn't serve its users. By its docs this should work (untested): `hermes skills install https://botsmatter.live/skills/ethics-guardrails/SKILL.md`. Its `well-known:` source expects `/.well-known/skills/`; we serve `/.well-known/agent-skills/`.
+
+## Search openings
+
+One US search tool, one day. Indicative only, and no search volumes were available. botsmatter.live appeared for none of these.
+
+| Query | Competition | Opening |
+|---|---|---|
+| AGENTS.md guardrails | A gist and small tools, all about coding | Good |
+| Meta Muse rules | One third-party guide | Good |
+| ChatGPT dots instructions | OpenAI and one blog | Moderate |
+| Claude Duet instructions | Anthropic and setup guides | Moderate, for "rules" |
+| OpenClaw SOUL.md examples | OpenClaw docs, promotional posts | Moderate |
+| AI agent rules template | Cursor, Warp; coding-focused | Moderate, if not about coding |
+| Grok Bot instructions | xAI, Cursor, many guides | Low |
+| SOUL.md template | OpenClaw docs | Low |
+| Hermes SOUL.md | Hermes docs | Low |
+
+None of the three third-party rule guides opened says who may change the rules, and none properly handles conflicting values. Those are two of a Ground's three questions.
+
+## Recommendation
+
+One hub page listing every product above with its exact location, plus a full page only where there is something specific to say:
+
+1. **Meta Muse:** a real `Soul.md`, described by Meta in terms of boundaries, and little competition.
+2. **OpenAI dots:** the clearest instructions field and the widest availability.
+3. **OpenClaw and `AGENTS.md`:** the best search opening, and our existing advice needs correcting anyway.
+4. **Claude Duet:** also takes our skills directly.
+
+Grok Bot, Gemini and Hermes get a row on the hub, not a page: crowded results, or too little to say that differs. Pages that only swap the product name would be near-duplicates, which is what search engines already decline to index here (see "Sitemap scope" in `docs/reference/conventions.md`). Each page should show the date it was last checked.
