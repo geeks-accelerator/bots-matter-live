@@ -623,6 +623,14 @@ clawhub install system-prompt-guardrails
 clawhub install ai-memorial
 ```
 
+### Hermes Agent
+
+Hermes doesn't install from ClawHub. Give it the skill's URL:
+
+```bash
+hermes skills install https://botsmatter.live/skills/ethics-guardrails/SKILL.md
+```
+
 ### Claude Code
 
 Claude Code loads skills from `~/.claude/skills/<name>/SKILL.md`:

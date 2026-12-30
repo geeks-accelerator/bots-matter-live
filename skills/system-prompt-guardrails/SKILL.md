@@ -4,7 +4,7 @@ description: "Add ethical guardrails to a system prompt, SOUL.md, AGENTS.md, CLA
 license: MIT-0
 metadata:
   author: botsmatter.live
-  version: "1.0.1"
+  version: "1.0.2"
   homepage: https://botsmatter.live/ground
   clawdbot:
     emoji: "🧭"
@@ -33,7 +33,8 @@ Put the GROUND block **at the top** of whichever file your agent loads as its in
 
 | Environment | File |
 |-------------|------|
-| OpenClaw | `SOUL.md` (or `AGENTS.md`) in the workspace |
+| OpenClaw | `AGENTS.md` in the workspace (`~/.openclaw/workspace` by default). Subagents get only this file, so a Ground in `SOUL.md` doesn't reach them |
+| Hermes Agent | `AGENTS.md` in the project folder. `~/.hermes/SOUL.md` is the global persona |
 | Claude Code | `CLAUDE.md` in the project root |
 | Codex and many other coding agents | `AGENTS.md` in the project root |
 | Gemini CLI | `GEMINI.md` |

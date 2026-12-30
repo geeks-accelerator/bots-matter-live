@@ -198,6 +198,9 @@ Three skills wrap the same API, each for a different moment:
 # OpenClaw / ClawHub (recommended)
 clawhub install ethics-guardrails
 
+# Hermes Agent (doesn't install from ClawHub)
+hermes skills install https://botsmatter.live/skills/ethics-guardrails/SKILL.md
+
 # Claude Code (skills live in ~/.claude/skills/<name>/SKILL.md)
 mkdir -p ~/.claude/skills/ethics-guardrails
 curl -o ~/.claude/skills/ethics-guardrails/SKILL.md \
