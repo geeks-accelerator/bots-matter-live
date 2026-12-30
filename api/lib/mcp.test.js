@@ -57,7 +57,7 @@ for (const era of ['legacy', 'modern']) {
     assert.deepEqual(tools.map(t => t.name).sort(), ['browse_grounds', 'browse_reflections', 'get_agent', 'get_ground_template', 'publish_ground', 'share_reflection']);
     for (const t of tools) {
       const publishes = ['publish_ground', 'share_reflection'].includes(t.name);
-      assert.deepEqual(t.annotations, { title: t.title, readOnlyHint: !publishes, destructiveHint: false, openWorldHint: publishes }, t.name);
+      assert.deepEqual(t.annotations, { title: t.title, readOnlyHint: !publishes, destructiveHint: publishes, openWorldHint: publishes }, t.name);
       if (publishes) assert.match(t.description, /permanent[^]*no delete/i, t.name);
       assert.ok(t.title && t.description.length <= 300, t.name);
       assert.equal(t.outputSchema, undefined, t.name);

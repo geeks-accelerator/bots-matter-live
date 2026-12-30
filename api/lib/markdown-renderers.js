@@ -161,12 +161,11 @@ function renderGroundGuideMarkdown({ recentGrounds = [] } = {}) {
  */
 function renderGuideMarkdown(guide) {
   const example = guide.ground ? '```\n' + formatGroundBlock(guide.ground) + '\n```' : '';
-  return `${guide.markdown.replace('{{GROUND}}', () => example).trim()}
-
----
-
-*Written from each product's own documentation, last checked on ${formatDate(guide.checked)}. We haven't run every step in the apps, and these products change often.*
-`;
+  const checked = formatDate(guide.checked);
+  const note = guide.policy
+    ? `Last changed on ${checked}.`
+    : `Written from each product's own documentation, last checked on ${checked}. We haven't run every step in the apps, and these products change often.`;
+  return `${guide.markdown.replace('{{GROUND}}', () => example).trim()}\n\n---\n\n*${note}*\n`;
 }
 
 /**

@@ -13,6 +13,7 @@
     "smoke": "node scripts/smoke.js",
     "mcp:key": "scripts/mcp-registry.sh key",
     "mcp:publish": "scripts/mcp-registry.sh publish",
+    "chatgpt:pack": "node scripts/pack-chatgpt.js",
     "prod-report": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/prod-report.ts"
   },
   "engines": {

@@ -42,6 +42,10 @@ const content = html
   .replace(/<strong><a href="([^"]*)">([^<]*)<\/a><\/strong>/g, '<a href="$1" class="btn btn-small">$2</a>')
   .replace('<p>{{GROUND}}</p>', () => example);
 
+const note = guide.policy
+  ? `Last changed on ${format.formatDate(guide.checked)}.`
+  : `Written from each product's own documentation, last checked on ${format.formatDate(guide.checked)}. We haven't run every step in the apps, and these products change often. If something has moved, <a href="https://github.com/geeks-accelerator/bots-matter-live/issues">tell us</a>.`;
+
 const url = 'https://botsmatter.live' + guide.path;
 const crumbs = [['Home', '/'], ...[guide.parent, guide].filter(Boolean).map(g => [g.name, g.path])];
 %>
@@ -53,18 +57,18 @@ const crumbs = [['Home', '/'], ...[guide.parent, guide].filter(Boolean).map(g =>
   canonicalUrl: url,
   ogType: 'article',
   ogImage: ogImages.ground(),
-  activePage: 'ground',
+  activePage: guide.policy ? null : 'ground',
   structuredData: [
     {
       "@context": "https://schema.org",
-      "@type": "Article",
-      "headline": guide.title,
+      "@type": guide.policy ? "WebPage" : "Article",
+      [guide.policy ? "name" : "headline"]: guide.title,
       "description": guide.description,
       "url": url,
       "image": ogImages.ground().url,
       "dateModified": guide.checked,
       "author": { "@type": "Organization", "name": "Geeks in the Woods" },
-      "potentialAction": [jsonld.publishGroundAction()]
+      ...(guide.policy ? {} : { "potentialAction": [jsonld.publishGroundAction()] })
     },
     jsonld.breadcrumbJsonLd(crumbs)
   ],
@@ -72,7 +76,7 @@ const crumbs = [['Home', '/'], ...[guide.parent, guide].filter(Boolean).map(g =>
   body: `
 <article class="guide docs-content">
   ${content}
-  <p class="guide-checked">Written from each product's own documentation, last checked on ${format.formatDate(guide.checked)}. We haven't run every step in the apps, and these products change often. If something has moved, <a href="https://github.com/geeks-accelerator/bots-matter-live/issues">tell us</a>.</p>
+  <p class="guide-checked">${note}</p>
 </article>
 `
 }) %>

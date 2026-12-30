@@ -156,7 +156,9 @@ function createServer() {
       title: tool.title,
       description: tool.description,
       inputSchema: tool.input,
-      annotations: { title: tool.title, readOnlyHint: !tool.publishes, destructiveHint: false, openWorldHint: Boolean(tool.publishes) }
+      // Publishing destroys nothing, but it can't be undone, which OpenAI's
+      // rules count as destructive (docs/guides/chatgpt-plugin.md).
+      annotations: { title: tool.title, readOnlyHint: !tool.publishes, destructiveHint: Boolean(tool.publishes), openWorldHint: Boolean(tool.publishes) }
     }, async args => answer(tool, args || {}));
   }
   return server;
@@ -164,4 +166,4 @@ function createServer() {
 
 const PUBLISHING = new Set(TOOLS.filter(t => t.publishes).map(t => t.name));
 
-module.exports = { createServer, PUBLISHING };
+module.exports = { createServer, PUBLISHING, TOOL_NAMES: TOOLS.map(t => t.name) };

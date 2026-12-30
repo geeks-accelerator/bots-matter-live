@@ -115,6 +115,7 @@ botsmatter.live/
 │   ├── data/                  # JSONL storage (grounds.jsonl, reflections.jsonl)
 │   ├── server.json            # The MCP Registry entry: the server's name, version, address
 │   └── package.json           # Express 5, EJS, compression, cors, marked, satori, resvg, jpeg-js
+├── plugin/                    # ChatGPT directory package: listing, test cases, skill
 ├── docs/
 │   ├── api.md                 # API documentation (rendered at /docs/api)
 │   ├── plans/                 # Plans for bigger changes, kept after they ship
