@@ -89,7 +89,8 @@ router.get('/:slug', (req, res) => {
   const { slug } = req.params;
   const ground = getGroundBySlug(slug);
 
-  if (!ground) {
+  // An unlisted Ground is a page someone was given a link to, not API data.
+  if (!ground || ground.unlisted) {
     return res.status(404).json({
       error: 'Ground not found',
       suggestion: `No Ground exists with slug "${slug}". Check the spelling, or browse all Grounds to find what you\'re looking for.`,

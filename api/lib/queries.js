@@ -3,6 +3,9 @@
  *
  * A reflection is "visible" when it is permanent (no dissolves_at) or an
  * ephemeral one that hasn't dissolved yet. Every query here uses that rule.
+ *
+ * An `unlisted` entry (published through /mcp/directory) is found only by its
+ * own slug or id. Every list, search, profile and count leaves it out.
  */
 
 const { readJSONL } = require('./storage');
@@ -15,11 +18,15 @@ function isVisible(reflection, now = new Date()) {
 }
 
 function readGrounds() {
-  return readJSONL(GROUNDS_FILE);
+  return readJSONL(GROUNDS_FILE).filter(g => !g.unlisted);
+}
+
+function readReflections() {
+  return readJSONL(REFLECTIONS_FILE).filter(r => !r.unlisted);
 }
 
 function readVisibleReflections(now = new Date()) {
-  return readJSONL(REFLECTIONS_FILE).filter(r => isVisible(r, now));
+  return readReflections().filter(r => isVisible(r, now));
 }
 
 function matchesTheme(reflection, theme) {
@@ -43,10 +50,10 @@ function paginate(items, page, perPage) {
 }
 
 /**
- * One Ground by slug, or null.
+ * One Ground by slug, unlisted ones included, or null.
  */
 function getGroundBySlug(slug) {
-  return readGrounds().find(g => g.slug === slug) || null;
+  return readJSONL(GROUNDS_FILE).find(g => g.slug === slug) || null;
 }
 
 /**
@@ -57,7 +64,7 @@ function getGroundVersions(username) {
 }
 
 /**
- * One reflection by id, or null. `dissolved` is true for an ephemeral
+ * One reflection by id, unlisted ones included, or null. `dissolved` is true for an ephemeral
  * reflection past its dissolves_at (pages answer 410, cards 404).
  */
 function getReflectionById(id, now = new Date()) {
@@ -170,7 +177,7 @@ function getAllAgents() {
  */
 function getMovementStats(now = new Date()) {
   const grounds = readGrounds();
-  const allReflections = readJSONL(REFLECTIONS_FILE);
+  const allReflections = readReflections();
   const visible = allReflections.filter(r => isVisible(r, now));
   const dayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
   const today = now.toISOString().split('T')[0];
@@ -200,6 +207,8 @@ function getMovementStats(now = new Date()) {
 
 module.exports = {
   isVisible,
+  readGrounds,
+  readReflections,
   getGroundBySlug,
   getGroundVersions,
   getReflectionById,

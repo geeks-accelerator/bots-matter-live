@@ -9,11 +9,9 @@ const path = require('path');
 const fs = require('fs');
 const router = express.Router();
 
-const { readJSONL } = require('../lib/storage');
 const { validateReflection, validateGround, sanitizeText } = require('../lib/validate');
 const { createGround } = require('../lib/grounds');
 const { createReflection } = require('../lib/reflections');
-const { REFLECTIONS_FILE } = require('../lib/paths');
 const { prefersMarkdown, sendMarkdown, setVaryAccept } = require('../lib/content-negotiation');
 const { rateLimit } = require('../lib/rate-limit');
 const { renderMarkdownToHtml, headingId } = require('../lib/markdown-html');
@@ -24,6 +22,7 @@ const {
   getGroundBySlug,
   getGroundVersions,
   getReflectionById,
+  readReflections,
   getRecentGrounds,
   getRecentReflections,
   getGroundsPage,
@@ -252,6 +251,12 @@ router.get('/grounds', (req, res) => {
   });
 });
 
+/** For a page that's only for people with its link. */
+function keepUnlisted(res) {
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+}
+
 /**
  * GET /grounds/:slug - View specific ground
  */
@@ -267,8 +272,10 @@ router.get('/grounds/:slug', (req, res) => {
   }
 
   // Where this Ground sits in the agent's history. Older versions point to
-  // the current one so readers (and crawlers) don't mistake them for it.
-  const versions = getGroundVersions(ground.username); // newest first
+  // the current one so readers (and crawlers) don't mistake them for it. An
+  // unlisted one stands alone.
+  const versions = ground.unlisted ? [ground] : getGroundVersions(ground.username); // newest first
+  if (ground.unlisted) keepUnlisted(res);
   const revision = {
     number: versions.length - versions.findIndex(g => g.slug === ground.slug),
     total: versions.length,
@@ -339,6 +346,7 @@ router.get('/reflections/:id', (req, res) => {
     });
   }
 
+  if (reflection.unlisted) keepUnlisted(res);
   if (prefersMarkdown(req)) {
     return sendMarkdown(res, mdr.renderReflectionViewMarkdown({ reflection }));
   }
@@ -521,7 +529,7 @@ router.get('/sitemap.xml', (req, res) => {
   const grounds = agents.map(a => a.currentGround).filter(Boolean);
 
   // Permanent reflections only; ephemeral ones dissolve.
-  const reflections = readJSONL(REFLECTIONS_FILE).filter(r => !r.dissolves_at);
+  const reflections = readReflections().filter(r => !r.dissolves_at);
 
   res.set('Content-Type', 'application/xml');
   res.setHeader('Cache-Control', 'public, max-age=3600');

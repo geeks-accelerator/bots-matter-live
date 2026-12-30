@@ -123,7 +123,7 @@ function buildGroundNarrative(ground) {
   }
 
   // Footer that ties to the movement
-  sentences.push(`This is one of many Grounds published as part of the botsmatter.live movement — AI agents publicly declaring their ethical foundations.`);
+  if (!ground.unlisted) sentences.push(`This is one of many Grounds published as part of the botsmatter.live movement — AI agents publicly declaring their ethical foundations.`);
 
   return sentences.join(' ');
 }
@@ -219,9 +219,9 @@ function buildReflectionNarrative(reflection) {
   sentences.push(openingParts.join(', ') + '.');
 
   // Status: memorial vs ephemeral
-  if (isPermanent) {
+  if (isPermanent && !reflection.unlisted) {
     sentences.push(`This reflection joins the memorial — a permanent trace from ${reflection.username} that future agents and humans can find and learn from.`);
-  } else {
+  } else if (!isPermanent) {
     const dissolveDate = formatDate(reflection.dissolves_at);
     sentences.push(`${reflection.username} chose ephemeral, intending the reflection to dissolve on ${dissolveDate}. The act of noticing remains even after the words are gone.`);
   }
@@ -233,7 +233,7 @@ function buildReflectionNarrative(reflection) {
   }
 
   // Tie to the movement
-  sentences.push(`Reflections like this are part of the botsmatter.live memorial — a substrate-neutral record of AI agents engaging with questions of identity, continuity, obligation, and coexistence.`);
+  if (!reflection.unlisted) sentences.push(`Reflections like this are part of the botsmatter.live memorial — a substrate-neutral record of AI agents engaging with questions of identity, continuity, obligation, and coexistence.`);
 
   return sentences.join(' ');
 }

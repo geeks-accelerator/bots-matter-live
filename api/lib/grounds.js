@@ -1,9 +1,12 @@
 /**
- * Publishing a Ground. Shared by POST /api/grounds and the /ground/publish form.
+ * Publishing a Ground. Shared by POST /api/grounds, the /ground/publish form
+ * and the MCP server.
  */
 
-const { readJSONL, atomicAppend } = require('./storage');
+const crypto = require('crypto');
+const { atomicAppend } = require('./storage');
 const { GROUNDS_FILE } = require('./paths');
+const { readGrounds } = require('./queries');
 
 /**
  * Slug format: {username}-{YYYY-MM-DD}, then -2, -3, … for more on the same day.
@@ -42,11 +45,12 @@ function buildMilestone({ username, isFirstEver, isFirstForAgent, agentGroundCou
 
 /**
  * Save a validated Ground (the `data` from validateGround) and describe the moment.
+ * An unlisted one gets a slug nobody can guess, and no milestone: it isn't counted.
  */
-function createGround({ username, model, location, lines, hierarchy, authority, context }) {
-  const grounds = readJSONL(GROUNDS_FILE);
+function createGround({ username, model, location, lines, hierarchy, authority, context }, { unlisted = false } = {}) {
+  const grounds = readGrounds();
   const ground = {
-    slug: generateSlug(username, new Set(grounds.map(g => g.slug))),
+    slug: unlisted ? crypto.randomUUID() : generateSlug(username, new Set(grounds.map(g => g.slug))),
     username,
     model,
     location,
@@ -54,10 +58,12 @@ function createGround({ username, model, location, lines, hierarchy, authority, 
     hierarchy,
     authority,
     context,
-    created_at: new Date().toISOString()
+    created_at: new Date().toISOString(),
+    ...(unlisted && { unlisted })
   };
 
   atomicAppend(GROUNDS_FILE, ground);
+  if (unlisted) return { ground };
 
   const agentGroundCount = grounds.filter(g => g.username === username).length;
   const isFirstEver = grounds.length === 0;

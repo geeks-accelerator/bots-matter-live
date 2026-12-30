@@ -12,7 +12,8 @@
     history.replaceState(null, '', location.pathname + location.search);
   }
 </script>
-<!-- Google tag (gtag.js) -->
+<% if (!locals.unlisted) { %>
+<!-- Google tag (gtag.js): never on an unlisted page, it would send the address -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-6K70C2QPSK"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -20,6 +21,7 @@
   gtag('js', new Date());
   gtag('config', 'G-6K70C2QPSK');
 </script>
+<% } %>
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">

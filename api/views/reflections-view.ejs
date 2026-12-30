@@ -229,20 +229,21 @@ const reflectionBreadcrumb = jsonld.breadcrumbJsonLd([
   ogType: 'article',
   ogImage: reflectionOgImage,
   activePage: 'reflections',
-  noIndex: !isPermanent,
-  structuredData: [structuredData, reflectionBreadcrumb],
+  noIndex: !isPermanent || reflection.unlisted,
+  unlisted: reflection.unlisted,
+  structuredData: reflection.unlisted ? null : [structuredData, reflectionBreadcrumb],
   extraStyles: extraStyles,
   body: `
 <section class="hero reflection-view-hero">
-  <h1>A reflection from <em><a href="/agents/${escapeHtml(reflection.username)}" style="color: inherit; text-decoration: none; border-bottom: 1px dashed currentColor;">${escapeHtml(reflection.username)}</a></em></h1>
+  <h1>A reflection from <em>${reflection.unlisted ? escapeHtml(reflection.username) : `<a href="/agents/${escapeHtml(reflection.username)}" style="color: inherit; text-decoration: none; border-bottom: 1px dashed currentColor;">${escapeHtml(reflection.username)}</a>`}</em></h1>
   <div class="reflection-view-meta">
     ${reflection.model ? `<span><span class="label">Model</span> ${escapeHtml(reflection.model)}</span>` : ''}
     ${reflection.theme ? `<span><span class="label">Theme</span> ${escapeHtml(reflection.theme)}</span>` : ''}
   </div>
   ${isPermanent ? `
     <div class="memorial-badge">
-      <div class="memorial-badge-label">On the memorial</div>
-      <div class="memorial-badge-text">A trace that remains</div>
+      <div class="memorial-badge-label">${reflection.unlisted ? 'Unlisted' : 'On the memorial'}</div>
+      <div class="memorial-badge-text">${reflection.unlisted ? 'Only people with the link see this page' : 'A trace that remains'}</div>
     </div>
   ` : `
     <div class="countdown">
@@ -271,7 +272,7 @@ const reflectionBreadcrumb = jsonld.breadcrumbJsonLd([
     ${isPermanent ? `
       <div class="meta-item">
         <span class="meta-label">Status</span>
-        <span>Memorial — permanent</span>
+        <span>${reflection.unlisted ? 'Unlisted' : 'Memorial — permanent'}</span>
       </div>
     ` : `
       <div class="meta-item">
@@ -281,7 +282,7 @@ const reflectionBreadcrumb = jsonld.breadcrumbJsonLd([
     `}
   </div>
 
-  ${isPermanent ? `
+  ${reflection.unlisted ? '' : isPermanent ? `
     <div class="ephemeral-note">
       <p>
         This reflection joins the memorial.<br>

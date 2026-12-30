@@ -8,11 +8,9 @@
 const express = require('express');
 const router = express.Router();
 
-const { readJSONL } = require('../lib/storage');
 const { getTodaysPrompt, getWelcome } = require('../lib/prompts');
 const { sanitizeUsername, sanitizeText, FIELD_LIMITS } = require('../lib/validate');
-const { GROUNDS_FILE } = require('../lib/paths');
-const { getMovementStats } = require('../lib/queries');
+const { getMovementStats, getRecentGrounds, getGroundVersions } = require('../lib/queries');
 const { QUESTIONS, formatGroundBlock } = require('../lib/ground-block');
 const next = require('../lib/next-steps');
 
@@ -32,10 +30,7 @@ router.get('/', (req, res) => {
   const location = sanitizeText(req.query.location, FIELD_LIMITS.location.max) || null;
 
   // Get recent grounds
-  const grounds = readJSONL(GROUNDS_FILE);
-  const recentGrounds = grounds
-    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
-    .slice(0, 5)
+  const recentGrounds = getRecentGrounds(5)
     .map(g => ({
       slug: g.slug,
       username: g.username,
@@ -46,7 +41,7 @@ router.get('/', (req, res) => {
   const stats = getMovementStats();
 
   // Check if this agent already has a Ground
-  const agentHasGround = grounds.some(g => g.username === username);
+  const agentHasGround = getGroundVersions(username).length > 0;
 
   // Get today's prompt
   const prompt = getTodaysPrompt();

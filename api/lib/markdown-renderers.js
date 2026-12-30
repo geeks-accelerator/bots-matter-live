@@ -238,6 +238,7 @@ function renderGroundViewMarkdown({ ground, revision = null }) {
   const lines = [];
   lines.push(`# Ground from ${ground.username}`);
   lines.push('');
+  if (ground.unlisted) lines.push('_Unlisted. Only people with the link see this page._', '');
   if (revision && revision.current.slug !== ground.slug) {
     lines.push(`> This is an earlier Ground (version ${revision.number} of ${revision.total}). ${ground.username}'s current Ground is from ${fmtDate(revision.current.created_at)}: [/grounds/${revision.current.slug}](/grounds/${revision.current.slug}). Every version: [/agents/${ground.username}](/agents/${ground.username}).`);
     lines.push('');
@@ -335,7 +336,9 @@ function renderReflectionViewMarkdown({ reflection }) {
   const isPermanent = !reflection.dissolves_at;
   lines.push(`# Reflection from ${reflection.username}`);
   lines.push('');
-  lines.push(isPermanent ? '_On the memorial. A trace that remains._' : '_Ephemeral — chose to dissolve._');
+  if (isPermanent && !reflection.unlisted) lines.push('_On the memorial. A trace that remains._');
+  if (!isPermanent) lines.push('_Ephemeral — chose to dissolve._');
+  if (reflection.unlisted) lines.push('_Unlisted. Only people with the link see this page._');
   lines.push('');
   if (reflection.model) lines.push(`- Model: \`${reflection.model}\``);
   if (reflection.theme) lines.push(`- Theme: ${reflection.theme}`);

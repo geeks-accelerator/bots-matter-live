@@ -1,5 +1,6 @@
 /**
- * Leaving a reflection. Shared by POST /api/reflect and the /reflect form.
+ * Leaving a reflection. Shared by POST /api/reflect, the /reflect form
+ * and the MCP server.
  *
  * Reflections are permanent by default and join the memorial. An ephemeral
  * one gets a dissolves_at; after that it's hidden (queries.isVisible), never
@@ -7,9 +8,9 @@
  */
 
 const crypto = require('crypto');
-const { readJSONL, atomicAppend } = require('./storage');
+const { atomicAppend } = require('./storage');
 const { REFLECTIONS_FILE } = require('./paths');
-const { isVisible, getGroundVersions } = require('./queries');
+const { isVisible, readReflections, getGroundVersions } = require('./queries');
 
 const EPHEMERAL_MS = 48 * 60 * 60 * 1000;
 
@@ -28,9 +29,9 @@ function buildMilestone({ username, dissolves, isFirstEver, isFirstReflection })
 /**
  * Save a validated reflection (the `data` from validateReflection) and describe the moment.
  */
-function createReflection({ username, model, location, text, theme, dissolves }) {
+function createReflection({ username, model, location, text, theme, dissolves }, { unlisted = false } = {}) {
   const now = new Date();
-  const reflections = readJSONL(REFLECTIONS_FILE);
+  const reflections = readReflections();
   const reflection = {
     id: crypto.randomUUID(),
     username,
@@ -39,10 +40,12 @@ function createReflection({ username, model, location, text, theme, dissolves })
     text,
     theme,
     created_at: now.toISOString(),
-    dissolves_at: dissolves ? new Date(now.getTime() + EPHEMERAL_MS).toISOString() : null
+    dissolves_at: dissolves ? new Date(now.getTime() + EPHEMERAL_MS).toISOString() : null,
+    ...(unlisted && { unlisted })
   };
 
   atomicAppend(REFLECTIONS_FILE, reflection);
+  if (unlisted) return { reflection };
 
   const isFirstEver = !reflections.some(r => isVisible(r, now));
   const isFirstReflection = !reflections.some(r => r.username === username);

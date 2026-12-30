@@ -64,6 +64,7 @@ const LIMITS = {
   // vendor's addresses, so these are shared by strangers. The second counts
   // only the calls that publish (limitPublishing in routes/mcp.js).
   'POST:/mcp': { max: 600, windowMs: 60000 },
+  'POST:/mcp/directory': { max: 600, windowMs: 60000 },
   'POST:/mcp#publish': { max: 30, windowMs: 60000 },
   'DEFAULT': { max: 60, windowMs: 60000 }
 };
@@ -114,7 +115,7 @@ function rateLimit(req, res, next) {
   res.set('X-RateLimit-Reset', Math.ceil(entry.resetAt / 1000));
 
   if (entry.count > max) {
-    if (fullPath === '/mcp') return refuseMcp(res, entry, 'requests');
+    if (/^\/mcp(\/|$)/.test(fullPath)) return refuseMcp(res, entry, 'requests');
     const retryAfter = Math.ceil((entry.resetAt - Date.now()) / 1000);
     res.set('Retry-After', retryAfter);
     if (!fullPath.startsWith('/api')) {

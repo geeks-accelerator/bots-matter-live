@@ -2,6 +2,10 @@
  * POST /mcp — the MCP endpoint: Streamable HTTP, stateless, no login. The
  * tools are in lib/mcp.js.
  *
+ * POST /mcp/directory is the same server for Claude's directory, which refuses
+ * tools that publish publicly with no account behind them. What's published
+ * there is unlisted.
+ *
  * Two protocol generations, one server. The SDK's createMcpHandler answers
  * 2026-07-28 requests. Its fallback for 2025-era clients replies in event
  * streams and gives 406 to any that accept only JSON, which real clients do
@@ -24,7 +28,8 @@ const CLIENT_INFO = 'io.modelcontextprotocol/clientInfo';
 
 // A parser's message quotes the body, so its type is logged instead.
 const refused = err => console.log(`[${new Date().toISOString()}] mcp refused: ${err.type || err.message}`);
-const modern = createMcpHandler(createServer, { legacy: 'reject', responseMode: 'json', onerror: refused });
+const modern = unlisted => createMcpHandler(() => createServer({ unlisted }), { legacy: 'reject', responseMode: 'json', onerror: refused });
+const handlers = { listed: modern(false), unlisted: modern(true) };
 
 const rpcError = (res, status, code, message) =>
   res.status(status).json({ jsonrpc: '2.0', error: { code, message }, id: null });
@@ -37,8 +42,8 @@ function completeAccept(headers) {
   }
 }
 
-async function serveLegacy(request, parsedBody) {
-  const server = createServer();
+async function serveLegacy(request, parsedBody, unlisted) {
+  const server = createServer({ unlisted });
   const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
   transport.onerror = refused;
   await server.connect(transport);
@@ -55,17 +60,18 @@ function logRequest(req, res) {
   const params = message.params || {};
   const client = ((params._meta || {})[CLIENT_INFO] || params.clientInfo || {}).name;
   const tool = message.method === 'tools/call' ? params.name : null;
-  const said = [message.method, tool, res.statusCode, `client=${client || '-'}`, `ua=${req.get('user-agent') || '-'}`];
+  const said = [message.method, tool, /directory/i.test(req.path) && 'unlisted', res.statusCode, `client=${client || '-'}`, `ua=${req.get('user-agent') || '-'}`];
   const line = said.filter(Boolean).map(s => String(s).replace(/\s+/g, ' ').slice(0, 80)).join(' ');
   console.log(`[${new Date().toISOString()}] mcp ${line}`);
 }
 
-router.post('/', rateLimit, express.json({ limit: '64kb', type: () => true }), async (req, res) => {
+router.post(['/', '/directory'], rateLimit, express.json({ limit: '64kb', type: () => true }), async (req, res) => {
   res.on('finish', () => logRequest(req, res));
   // An older client may send several calls in one body, so count the calls.
   const publishing = [req.body].flat().filter(m => m?.method === 'tools/call' && PUBLISHING.has(m.params?.name)).length;
   if (publishing && limitPublishing(req, res, publishing)) return;
 
+  const unlisted = /^\/directory\/?$/i.test(req.path);
   const headers = new Headers(Object.entries(req.headers).filter(([, v]) => typeof v === 'string'));
   // The body is passed on parsed and decompressed.
   headers.delete('content-length');
@@ -75,9 +81,9 @@ router.post('/', rateLimit, express.json({ limit: '64kb', type: () => true }), a
   let answer;
   if (await isLegacyRequest(web(), req.body)) {
     completeAccept(headers);
-    answer = await serveLegacy(web(), req.body);
+    answer = await serveLegacy(web(), req.body, unlisted);
   } else {
-    answer = await modern.fetch(web(), { parsedBody: req.body });
+    answer = await handlers[unlisted ? 'unlisted' : 'listed'].fetch(web(), { parsedBody: req.body });
   }
   res.status(answer.status);
   answer.headers.forEach((value, name) => res.setHeader(name, value));
@@ -90,7 +96,7 @@ router.get('/server-card', sendServerCard);
 
 // Someone who opens the address in a browser gets the page about it. No
 // streams to open and no sessions to end, so everything else is a POST.
-router.all('/', (req, res) => {
+router.all(['/', '/directory'], (req, res) => {
   if (req.method === 'GET' && /text\/html/.test(req.get('accept') || '')) return res.redirect(302, '/connect');
   res.setHeader('Allow', 'POST');
   rpcError(res, 405, -32000, `Send MCP requests as POST to ${BASE_URL}/mcp. How to connect: ${BASE_URL}/connect`);

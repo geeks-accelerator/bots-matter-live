@@ -68,7 +68,9 @@ function finish(spec) {
   return TEXT_FIELDS.every(field => !spec[field] || DRAWABLE.test(spec[field])) ? spec : null;
 }
 
+// Unlisted entries get no card: its URL is cached for a year.
 function groundCard(ground) {
+  if (ground.unlisted) return null;
   const line = cleanClause(normalize(ground.lines[0]));
   const top = (ground.hierarchy || [])[0] && cleanClause(normalize(ground.hierarchy[0]));
   return finish({
@@ -84,6 +86,7 @@ function groundCard(ground) {
 // The card for an agent whose current Ground is `ground`. Counts stay off:
 // they change, and the card's URL only changes with the Ground.
 function agentCard(ground) {
+  if (ground.unlisted) return null;
   const top = (ground.hierarchy || [])[0] && cleanClause(normalize(ground.hierarchy[0]));
   return finish({
     background: 'ground',
@@ -109,7 +112,7 @@ function openingSentences(text, max) {
 // Memorial reflections only: an ephemeral one dissolves, so it gets no card
 // that could outlive it.
 function reflectionCard(reflection) {
-  if (reflection.dissolves_at) return null;
+  if (reflection.dissolves_at || reflection.unlisted) return null;
   const quote = openingSentences(normalize(reflection.text), TITLE_MAX - 2);
   return finish({
     background: 'site',
