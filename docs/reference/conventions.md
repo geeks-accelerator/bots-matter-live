@@ -230,6 +230,7 @@ Stateless Streamable HTTP, no login, six tools: two publish, four read. Tools in
 - **The log line never holds arguments.** `/connect` promises that.
 - **`api/server.json` is the MCP Registry entry** (`live.botsmatter/bots-matter`) and the one place for the server's name, version and description: what a client reads on connecting and the server card (`api/lib/mcp-card.js`, at `/mcp/server-card` and two `/.well-known` addresses) both come from it. Bump `version` when the tools change.
 - **Listing it:** `npm run mcp:publish`, after the new version is deployed. The registry proves we own the domain by reading `/.well-known/mcp-registry-auth`, the public half of a key; the private half is `mcp-registry-key.pem`, git-ignored, on the machine that made it. Without that file, `npm run mcp:key` makes a new pair to deploy. A listed version can't be changed, only followed by a new one.
+- **Who submits it to the app directories** (owner's decision, 2026-12-30; not submitted yet): OpenAI from the `twins` account for Geeks in the Woods, Anthropic from the Geeks in the Woods organization, as with our other sites. Check which account is signed in before submitting. The MCP Registry uses neither; the domain's key signs it.
 
 ---
 
