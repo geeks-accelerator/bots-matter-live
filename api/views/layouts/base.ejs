@@ -4,7 +4,10 @@
 <script>
   // A link can carry a form's answers after the # (lib/form-links.js). Take them
   // out of the address first, so analytics below never sees them.
-  if (/^#\w+=/.test(location.hash)) {
+  // A link opened while the form is already up only changes the #: load it afresh.
+  const hasAnswers = () => /^#\w+=/.test(location.hash);
+  addEventListener('hashchange', () => { if (hasAnswers()) location.reload(); });
+  if (hasAnswers()) {
     window.formAnswers = location.hash.slice(1);
     history.replaceState(null, '', location.pathname + location.search);
   }
@@ -1026,8 +1029,7 @@
       names.forEach(name => {
         const field = prefillForm.elements[name];
         const value = answers.get(name);
-        if (field.type === 'checkbox') field.checked = value === 'true';
-        else field.value = field.maxLength > 0 ? value.slice(0, field.maxLength) : value;
+        field.value = field.maxLength > 0 ? value.slice(0, field.maxLength) : value;
       });
       prefillForm.elements.via.value = 'link';
       document.querySelector('.form-prefilled').hidden = false;

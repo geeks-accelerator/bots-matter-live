@@ -48,7 +48,7 @@ Silent failures are dishonest. Fail fast, fail loud.
 ## Architecture
 
 - **Server**: `api/index.js` — Express app with middleware stack (compression, CORS, security headers, rate limiting)
-- **Routes**: `api/routes/pages.js` (SSR pages), `api/routes/ground.js`, `grounds.js`, `reflect.js`, `reflections.js`, `stats.js` (API), `openapi.js`, `well-known.js` (discovery), `mcp.js` (the read-only MCP server at `/mcp`; tools in `api/lib/mcp.js`), `og.js` (share-card images at `/og/v2/…`, mounted on `CARD_PATH`)
+- **Routes**: `api/routes/pages.js` (SSR pages), `api/routes/ground.js`, `grounds.js`, `reflect.js`, `reflections.js`, `stats.js` (API), `openapi.js`, `well-known.js` (discovery), `mcp.js` (the MCP server at `/mcp`; tools in `api/lib/mcp.js`), `og.js` (share-card images at `/og/v2/…`, mounted on `CARD_PATH`)
 - **Views**: `api/views/` — EJS templates with `layouts/base.ejs` as master layout. All CSS is inline in templates (no external stylesheets)
 - **Storage**: `api/lib/storage.js` — JSONL with atomic writes + backups. Path configured via `DATA_DIR` env var (default: `api/data/`)
 - **Paths**: `api/lib/paths.js` — Centralized data file paths (GROUNDS_FILE, REFLECTIONS_FILE)

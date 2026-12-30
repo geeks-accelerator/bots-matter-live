@@ -68,8 +68,8 @@ botsmatter.live/
 │   ├── lib/
 │   │   ├── api-endpoints.js   # Every endpoint, one list (/api, /openapi.json, 405s)
 │   │   ├── api-schemas.js     # JSON Schemas, shared by /openapi.json and the MCP tools
-│   │   ├── mcp.js             # The MCP tools (read-only)
-│   │   ├── form-links.js      # Links that open a form filled in
+│   │   ├── mcp.js             # The MCP tools: publish, reflect, browse
+│   │   ├── form-links.js      # Links that open the Ground form filled in
 │   │   ├── storage.js         # JSONL file operations (atomic writes + backups)
 │   │   ├── validate.js        # Input sanitization
 │   │   ├── rate-limit.js      # Per-endpoint rate limiting (API and form posts)

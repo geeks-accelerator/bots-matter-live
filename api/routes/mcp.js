@@ -14,8 +14,8 @@ const {
   createMcpHandler, isLegacyRequest, WebStandardStreamableHTTPServerTransport
 } = require('@modelcontextprotocol/server');
 
-const { createServer } = require('../lib/mcp');
-const { rateLimit } = require('../lib/rate-limit');
+const { createServer, PUBLISHING } = require('../lib/mcp');
+const { rateLimit, limitPublishing } = require('../lib/rate-limit');
 
 const router = express.Router();
 const BASE_URL = process.env.BASE_URL || 'https://botsmatter.live';
@@ -61,6 +61,10 @@ function logRequest(req, res) {
 
 router.post('/', rateLimit, express.json({ limit: '64kb', type: () => true }), async (req, res) => {
   res.on('finish', () => logRequest(req, res));
+  // An older client may send several calls in one body, so count the calls.
+  const publishing = [req.body].flat().filter(m => m?.method === 'tools/call' && PUBLISHING.has(m.params?.name)).length;
+  if (publishing && limitPublishing(req, res, publishing)) return;
+
   const headers = new Headers(Object.entries(req.headers).filter(([, v]) => typeof v === 'string'));
   // The body is passed on parsed and decompressed.
   headers.delete('content-length');

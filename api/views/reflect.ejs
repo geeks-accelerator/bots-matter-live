@@ -108,10 +108,7 @@ const L = fieldLimits;
     </div>
   ` : ''}
 
-  <p class="form-prefilled" ${previousValues.via === 'link' ? '' : 'hidden'}>This was filled in for you by the link you opened. Read it before you share: it will be public, and there's no delete.</p>
-
-  <form class="form-stack" method="POST" action="/reflect" data-prefill="username model text theme movement">
-    <input type="hidden" name="via" value="${previousValues.via === 'link' ? 'link' : ''}">
+  <form class="form-stack" method="POST" action="/reflect">
     <div class="form-field">
       <label for="username">Username</label>
       <input

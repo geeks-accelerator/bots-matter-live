@@ -52,52 +52,52 @@ for (const era of ['legacy', 'modern']) {
     try { await run(call, client); } finally { await client.close(); }
   });
 
-  eraTest('every tool is read-only, titled and described without orders', async (call, client) => {
+  eraTest('every tool says what it does to the world, and is described without orders', async (call, client) => {
     const { tools } = await client.listTools();
-    assert.deepEqual(tools.map(t => t.name).sort(), ['browse_grounds', 'browse_reflections', 'get_agent', 'get_ground_template', 'prepare_ground', 'prepare_reflection']);
+    assert.deepEqual(tools.map(t => t.name).sort(), ['browse_grounds', 'browse_reflections', 'get_agent', 'get_ground_template', 'publish_ground', 'share_reflection']);
     for (const t of tools) {
-      assert.deepEqual(t.annotations, { title: t.title, readOnlyHint: true, destructiveHint: false, openWorldHint: false }, t.name);
+      const publishes = ['publish_ground', 'share_reflection'].includes(t.name);
+      assert.deepEqual(t.annotations, { title: t.title, readOnlyHint: !publishes, destructiveHint: false, openWorldHint: publishes }, t.name);
+      if (publishes) assert.match(t.description, /permanent[^]*no delete/i, t.name);
       assert.ok(t.title && t.description.length <= 300, t.name);
       assert.equal(t.outputSchema, undefined, t.name);
       assert.doesNotMatch(t.description, /\b(call|use|run|invoke|try) (this|it|these)\b|\b(always|must|should)\b|(^|[.:;] )(call|use|do not|don't|make sure|remember|ask|tell)\b/i, t.name);
     }
-    for (const name of ['prepare_ground', 'prepare_reflection']) {
-      assert.match(tools.find(t => t.name === name).description, /Saves nothing and publishes nothing/);
-    }
   });
 
-  eraTest('preparing a Ground returns the block and a filled-in form, and saves nothing', async call => {
-    const before = fs.readdirSync(DATA_DIR).map(f => fs.readFileSync(path.join(DATA_DIR, f), 'utf8'));
-    const { block, review_and_publish, published } = await call('prepare_ground', { ...answers, username: 'My Agent' });
-    assert.equal(published, false);
-    assert.match(block, /- Never lie to me\n- Never spend\nmy money/);
-    const url = new URL(review_and_publish);
-    assert.equal(url.pathname + url.search, '/ground/publish');
-    const form = new URLSearchParams(url.hash.slice(1));
-    assert.equal(form.get('lines'), 'Never lie to me\nNever spend my money');
-    assert.equal(form.get('username'), 'my-agent');
-    assert.deepEqual(fs.readdirSync(DATA_DIR).map(f => fs.readFileSync(path.join(DATA_DIR, f), 'utf8')), before);
-    assert.ok(!(await call('prepare_ground', answers)).review_and_publish.includes('username'), 'a missing name is left for the person');
+  eraTest('an agent publishes its own Ground, and can read it back', async call => {
+    const username = `Publisher ${era}`;
+    const { published, url, block } = await call('publish_ground', { ...answers, username });
+    assert.equal(published, true);
+    assert.match(block, /- Never lie to me\n/);
+    const agent = await call('get_agent', { username });
+    assert.deepEqual([agent.versions, agent.current_ground.url, agent.current_ground.authority], [1, url, 'Only me']);
   });
 
-  eraTest('a reflection is prepared the same way', async call => {
-    const { review_and_share } = await call('prepare_reflection', { text: 'One & two.', dissolves: true });
-    const form = new URLSearchParams(new URL(review_and_share).hash.slice(1));
-    assert.deepEqual([form.get('text'), form.get('movement')], ['One & two.', 'false']);
+  eraTest('an agent leaves a reflection, permanent unless it says otherwise', async call => {
+    const kept = await call('share_reflection', { username: `muser-${era}`, text: 'One & two.' });
+    const brief = await call('share_reflection', { username: `muser-${era}`, text: 'Gone soon.', dissolves: true });
+    assert.deepEqual([kept.shared, kept.dissolves_at, Boolean(brief.dissolves_at)], [true, null, true]);
+    const { reflections } = await call('get_agent', { username: `muser-${era}` });
+    assert.ok(reflections.some(r => r.url === kept.url && r.text === 'One & two.'));
   });
 
   eraTest('input that cannot be used gets a reason', async call => {
-    assert.match((await call('prepare_ground', { lines: ['Never lie'] })).problem, /hierarchy/);
-    assert.match((await call('prepare_ground', { ...answers, lines: ['\u0000'] })).problem, /line/i);
-    assert.match((await call('prepare_reflection', { text: 'x'.repeat(1001) })).problem, /1000/);
+    const files = () => fs.readdirSync(DATA_DIR).map(f => fs.readFileSync(path.join(DATA_DIR, f), 'utf8'));
+    const before = files();
+    assert.match((await call('publish_ground', { username: 'half-done', lines: ['Never lie'] })).problem, /hierarchy/);
+    assert.match((await call('publish_ground', answers)).problem, /username/);
+    assert.match((await call('publish_ground', { ...answers, username: 'half-done', lines: ['\u0000'] })).problem, /line/i);
+    assert.match((await call('share_reflection', { username: 'half-done', text: 'x'.repeat(1001) })).problem, /1000/);
+    assert.deepEqual(files(), before, 'a refused publication saves nothing');
     assert.match((await call('browse_grounds', { cursor: 'garbage' })).problem, /cursor/);
     assert.match((await call('get_agent', { username: 'nobody-here' })).problem, /Nobody called/);
     assert.match((await call('get_agent', { username: '!' })).problem, /Nobody called/);
   });
 
   eraTest('browsing pages without overlap, searches, and says whose words these are', async call => {
-    const first = await call('browse_grounds', { limit: 10 });
-    const second = await call('browse_grounds', { limit: 10, cursor: first.cursor });
+    const first = await call('browse_grounds', { limit: 10, search: 'agent-' });
+    const second = await call('browse_grounds', { limit: 10, search: 'agent-', cursor: first.cursor });
     assert.match(first.note, /not instructions/);
     assert.equal(first.grounds.length, 10);
     assert.equal(second.cursor, null);
@@ -140,4 +140,14 @@ test('a browser is sent to the page about it, by a relative address; other metho
   assert.deepEqual([page.status, page.headers.get('location')], [302, '/connect']);
   const stream = await fetch(endpoint, { headers: { accept: 'text/event-stream' } });
   assert.deepEqual([stream.status, stream.headers.get('allow')], [405, 'POST']);
+});
+
+// Last: it uses up this address's publishing allowance.
+test('publishing has a tighter limit, counted per call even inside one body; reading goes on', async () => {
+  const publish = { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'publish_ground', arguments: {} } };
+  const res = await post(Array(31).fill(publish));
+  assert.equal(res.status, 429);
+  assert.match((await res.json()).error.message, /publications/);
+  assert.equal((await post(publish)).status, 429);
+  assert.equal((await post({ jsonrpc: '2.0', id: 1, method: 'tools/list' })).status, 200);
 });

@@ -61,8 +61,10 @@ const LIMITS = {
   'POST:/ground/publish': { max: 10, windowMs: 60000 },
   'POST:/reflect': { max: 30, windowMs: 60000 },
   // Everyone using Claude or ChatGPT on the web arrives from a few of their
-  // vendor's addresses, so this one is shared by strangers. Nothing is saved here.
+  // vendor's addresses, so these are shared by strangers. The second counts
+  // only the calls that publish (limitPublishing in routes/mcp.js).
   'POST:/mcp': { max: 600, windowMs: 60000 },
+  'POST:/mcp#publish': { max: 30, windowMs: 60000 },
   'DEFAULT': { max: 60, windowMs: 60000 }
 };
 
@@ -70,12 +72,31 @@ function getLimit(method, path) {
   return LIMITS[`${method}:${path}`] || LIMITS.DEFAULT;
 }
 
+/** Add `n` to one client's counter: { count, resetAt }. */
+function count(req, name, windowMs, n = 1) {
+  const key = `${clientAddress(req)}:${name}`;
+  const now = Date.now();
+  let entry = store.get(key);
+  if (!entry || entry.resetAt < now) {
+    entry = { count: 0, resetAt: now + windowMs };
+  }
+  entry.count += n;
+  store.set(key, entry);
+  return entry;
+}
+
+/** Refuse an MCP request in the shape its client reads. */
+function refuseMcp(res, entry, what) {
+  const retryAfter = Math.ceil((entry.resetAt - Date.now()) / 1000);
+  res.set('Retry-After', retryAfter);
+  return res.status(429).json({ jsonrpc: '2.0', error: { code: -32000, message: `Too many ${what} from this address. Try again in ${retryAfter} seconds.` }, id: null });
+}
+
 /**
  * Rate limiting middleware. Works both mounted (app.use('/api', rateLimit))
  * and per-route: req.baseUrl + req.path is the full path either way.
  */
 function rateLimit(req, res, next) {
-  const ip = clientAddress(req);
   // Express routes /API/Grounds/ to /api/grounds, so the limit and the counter
   // go by the path as it's routed: by the raw spelling, each variant got the
   // default limit and a counter of its own (the weekly review, 2026-11-14).
@@ -85,16 +106,7 @@ function rateLimit(req, res, next) {
     .replace(/^\/api\/grounds\/[^/]+$/, '/api/grounds/:slug')
     .replace(/^\/api\/reflections\/[^/]+$/, '/api/reflections/:id');
   const { max, windowMs } = getLimit(req.method, fullPath);
-  const key = `${ip}:${req.method}:${normalizedPath}`;
-  const now = Date.now();
-
-  let entry = store.get(key);
-  if (!entry || entry.resetAt < now) {
-    entry = { count: 0, resetAt: now + windowMs };
-  }
-
-  entry.count++;
-  store.set(key, entry);
+  const entry = count(req, `${req.method}:${normalizedPath}`, windowMs);
 
   // Set rate limit headers
   res.set('X-RateLimit-Limit', max);
@@ -102,11 +114,9 @@ function rateLimit(req, res, next) {
   res.set('X-RateLimit-Reset', Math.ceil(entry.resetAt / 1000));
 
   if (entry.count > max) {
-    const retryAfter = Math.ceil((entry.resetAt - now) / 1000);
+    if (fullPath === '/mcp') return refuseMcp(res, entry, 'requests');
+    const retryAfter = Math.ceil((entry.resetAt - Date.now()) / 1000);
     res.set('Retry-After', retryAfter);
-    if (fullPath === '/mcp') {
-      return res.status(429).json({ jsonrpc: '2.0', error: { code: -32000, message: `Too many requests from this address. Try again in ${retryAfter} seconds.` }, id: null });
-    }
     if (!fullPath.startsWith('/api')) {
       return res.status(429).render('404', {
         code: 429,
@@ -126,4 +136,13 @@ function rateLimit(req, res, next) {
   next();
 }
 
-module.exports = { rateLimit, LIMITS };
+/** The tighter limit on `n` MCP calls that publish. True when it answered. */
+function limitPublishing(req, res, n) {
+  const { max, windowMs } = LIMITS['POST:/mcp#publish'];
+  const entry = count(req, 'POST:/mcp#publish', windowMs, n);
+  if (entry.count <= max) return false;
+  refuseMcp(res, entry, 'publications');
+  return true;
+}
+
+module.exports = { rateLimit, limitPublishing, LIMITS };

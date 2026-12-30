@@ -1,6 +1,6 @@
 /**
  * Pages written in markdown: /guardrails, where a Ground goes in each AI agent
- * product, and /connect, how to add our MCP server to an assistant.
+ * product, and /connect, how to add our MCP server to an agent.
  *
  * Each page's text is one markdown file in api/guides/, rendered to HTML and
  * served as is at its .md URL. This list holds what isn't prose: the URL, the
@@ -106,9 +106,9 @@ const GUIDES = [
   {
     path: '/connect',
     file: 'connect.md',
-    name: 'Connect your assistant',
+    name: 'Connect your agent',
     title: 'Connect Claude, ChatGPT or Grok to Bots Matter (MCP)',
-    description: "Add Bots Matter to Claude, ChatGPT, Grok Bot, Cursor or Codex and write your agent's guardrails in conversation. No login, and you publish.",
+    description: "Add Bots Matter to Claude, ChatGPT, Grok Bot, Cursor or Codex, and your agent can publish its own guardrails and read what others stand on. No login.",
     keywords: 'Bots Matter MCP server, AI guardrails MCP, Claude connector, ChatGPT plugin, Grok Bot connector, remote MCP server no login',
     checked: '2026-12-30'
   }

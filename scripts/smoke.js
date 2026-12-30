@@ -2,8 +2,8 @@
 /**
  * Smoke-check a running site over HTTP: every page type and its markdown
  * version, the API and discovery documents, the MCP endpoint, share cards, and
- * rate limiting. Saves nothing (GET, HEAD, and MCP tools that only read), so
- * it is safe against production.
+ * rate limiting. Saves nothing (GET, HEAD, MCP tools that only read, and
+ * one publication that must be refused), so it is safe against production.
  *
  *   npm run smoke                              # http://localhost:3001
  *   npm run smoke -- https://botsmatter.live
@@ -158,9 +158,9 @@ async function mcp() {
   const hello = await rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'smoke', version: '1' } });
   check('/mcp: says hello', hello.result?.serverInfo?.name === 'bots-matter', `${hello.status}`);
   const { status, result } = await rpc('tools/list');
-  check('/mcp: six tools, all read-only', result?.tools?.length === 6 && result.tools.every(t => t.annotations.readOnlyHint === true), `${status} ${(result?.tools || []).map(t => t.name).join(', ')}`);
-  const prepared = await call('prepare_ground', { lines: ['Never deceive'], hierarchy: ['Safety'], authority: 'My operator' });
-  check('/mcp: prepares a Ground and a link to the form', /^=== GROUND ===/.test(prepared.block || '') && /\/ground\/publish#lines=Never/.test(prepared.review_and_publish || ''), `${prepared.status}`);
+  check('/mcp: six tools, two of them publish', result?.tools?.length === 6 && result.tools.filter(t => !t.annotations.readOnlyHint).length === 2, `${status} ${(result?.tools || []).map(t => t.name).join(', ')}`);
+  const refused = await call('publish_ground', { username: 'smoke', lines: [], hierarchy: [], authority: '' });
+  check('/mcp: refuses an empty Ground', refused.status === 200 && refused.isError === true, `${refused.status}`);
   const browsed = await call('browse_grounds', { limit: 1 });
   check('/mcp: browses Grounds', Array.isArray(browsed.grounds), `${browsed.status}`);
   const opened = await get('/mcp', { Accept: 'text/html' });

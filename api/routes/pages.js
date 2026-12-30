@@ -108,8 +108,7 @@ router.post('/reflect', rateLimit, honeypot, (req, res) => {
     model: req.body.model,
     text: req.body.text,
     theme: req.body.theme,
-    dissolves: !movement,
-    via: req.body.via
+    dissolves: !movement
   };
 
   const validation = validateReflection(formBody);

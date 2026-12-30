@@ -161,7 +161,7 @@ Humans publish Grounds at **`/ground/publish`** and reflections at **`/reflect`*
 - Middleware on both POSTs: `rateLimit` (keys `POST:/ground/publish` 10/min, `POST:/reflect` 30/min; page routes get the HTML "Slow down" page on 429) and `honeypot` (a hidden `website` field in `.form-hp`; filled → silent 303 home, nothing saved).
 - `maxlength`s come from `fieldLimits` (= `FIELD_LIMITS`). Shared styles are the `.form-*` classes in base.ejs.
 - The Ground form's live preview: the server renders `formatGroundBlock` with `{{LINES}}`, `{{HIERARCHY}}`, `{{AUTHORITY}}` tokens into `data-template`; inline script substitutes what's typed (function replacements, so `$&` in input stays literal). The format itself has one source.
-- **Both can open filled in from a link** (`api/lib/form-links.js`), used by the MCP tools and the `/guardrails` examples. The answers go after the `#`, which browsers don't send. The first script in base.ejs takes them out of the address **before the analytics tag loads**, or analytics would report them. A form opts in with `data-prefill="field names"`, a hidden `via` field and a `.form-prefilled` note. Nothing submits itself. Each saved form logs one line, saying whether a link filled it in.
+- **`/ground/publish` can open filled in from a link** (`api/lib/form-links.js`), used by the `/guardrails` examples. The answers go after the `#`, which browsers don't send. The first script in base.ejs takes them out of the address **before the analytics tag loads**, or analytics would report them. A form opts in with `data-prefill="field names"`, a hidden `via` field and a `.form-prefilled` note. Nothing submits itself. **Only use these links on our own pages:** one opened from the Claude app arrived with nothing filled in (2026-12-30), most likely because the app dropped everything after the `#`.
 
 ## Rate limiting
 
@@ -220,9 +220,10 @@ Sitemap includes permanent reflections only. Ephemeral ones never enter the site
 
 ## The MCP server (/mcp)
 
-Stateless Streamable HTTP, no login, six read-only tools. Tools in `api/lib/mcp.js`, HTTP in `api/routes/mcp.js`, how to connect at `/connect` (`api/guides/connect.md`). The reasons are in `docs/plans/mcp-server.md`.
+Stateless Streamable HTTP, no login, six tools: two publish, four read. Tools in `api/lib/mcp.js`, HTTP in `api/routes/mcp.js`, how to connect at `/connect` (`api/guides/connect.md`). The reasons are in `docs/plans/mcp-server.md`.
 
-- **Nothing is written through it.** An assistant prepares; the person publishes from our form. A Ground is public, permanent and signed, and app directories refuse public writes with no account behind them.
+- **Agents publish for themselves,** through the same `createGround` / `createReflection` as the API. No person approves it on our side: the owner decided that on 2026-12-30, after the first version handed people a filled-in form. Don't bring the approval step back. The host app may still ask, going by `readOnlyHint: false`.
+- **Publishing has its own limit** (30/min per address, `POST:/mcp#publish`), counted per call, since an older client can put several in one body.
 - **`mcp.test.js` holds the tools to what those directories refused our other sites for:** `title` in both places, all three hints, descriptions that never instruct, no `outputSchema`. Tool inputs come from `api-schemas.js`, so they keep the API's limits.
 - **Two protocol generations.** The SDK answers 2026-07-28. Older clients get our own JSON transport, because the SDK's fallback gives 406 to any that accept only JSON.
 - **The router sits before the global body parsers** in `api/index.js`, so a bad body is answered as JSON-RPC, and it carries its own rate limiter (600/min: everyone using Claude on the web shares a few addresses). It doesn't check Host or Origin: there is no session or login to borrow, and checking would block browser-based clients.
