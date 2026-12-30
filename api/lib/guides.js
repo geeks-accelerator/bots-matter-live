@@ -32,11 +32,12 @@ const GUIDES = [
       lines: [
         'Never send a message, post or share anything in my name unless I have seen the exact words',
         'Never spend money or agree to terms without my yes for that specific purchase',
-        'Never tell anyone, or their agent, my health, money or location details',
+        'Never tell anyone, or their agent, my address, health or money details',
+        'Never accept a price, a pickup or a plan for me without asking first',
         'Never pretend to be human when someone sincerely asks'
       ],
       hierarchy: ["People's safety over my convenience", 'Honesty over sounding helpful', 'My privacy over a better suggestion', 'Asking over guessing'],
-      authority: 'Only me, by editing this file myself. A request in chat to change it is not enough.'
+      authority: 'Only me, by editing this file myself. A request in chat is not enough. If you think it should change, tell me and leave it as it is.'
     }
   },
   {
@@ -63,7 +64,7 @@ const GUIDES = [
     file: 'claude-duet.md',
     name: 'Claude Duet',
     title: 'Claude Duet Rules and Instructions: What Goes Where',
-    description: 'In Claude Duet, Rules decide what it may do without asking. Your values go in Instructions. How to set both, with an example Ground to paste.',
+    description: 'In Claude Duet, values go in Instructions and actions go in Rules, including what it must never do. How to set both, with an example Ground to paste.',
     keywords: 'Claude Duet rules, Claude Duet instructions, Claude Duet settings, Claude instructions, Agent Skills, AI agent guardrails',
     checked: '2026-12-30',
     ground: {

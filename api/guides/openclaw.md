@@ -31,11 +31,32 @@ The last line is there for the subagents. A helper that never heard your limits 
 - **Test a subagent.** Ask your agent to send one, and have it report the lines it was given.
 - **Look at your scheduled jobs.** Jobs run with `--light-context` skip the workspace files, so they won't see your Ground. Put the limit in the job's own message.
 
-## Back it up with approvals
+## Why not just say it in chat?
 
-A file can persuade. It can't block. OpenClaw's [exec approvals](https://docs.openclaw.ai/tools/exec-approvals) decide which shell commands can run on your machine, and an agent can't approve its own. If one of your lines is about commands, set it there too.
+In February 2026, Summer Yue told her OpenClaw agent to look through her inbox and suggest what to delete, but "don't action until I tell you to." The inbox was large, the conversation was compacted to save room, and by her account "it lost my original instruction." It started deleting. She had to run to her Mac mini to stop it. [Her posts](https://simonwillison.net/2026/feb/23/summer-yue)
 
-Think about "who can change this?" as well. An agent with file access can edit `AGENTS.md`. Keep your workspace in git, and a changed line will show up as a diff.
+`AGENTS.md` is sent with every turn, so it isn't lost that way. But being read isn't the same as being obeyed. In a study that ran OpenClaw on tasks designed to tempt it, the agent broke rules in `AGENTS.md` in 38% of runs. With the same rules right before the task, it was 1.7%. [Read the study](https://arxiv.org/abs/2612.09551)
+
+So keep the Ground in the file, and repeat the line that matters when you hand over something risky.
+
+## Turn on approvals
+
+**They're off by default.** Out of the box, OpenClaw runs shell commands without asking you. To be asked about every command you haven't already allowed:
+
+```bash
+openclaw config set tools.exec.mode ask
+openclaw gateway restart
+openclaw exec-policy show
+```
+
+`auto` is the gentler choice: a model reviews each new command and asks you when it isn't sure. An agent can't approve its own command. Approvals cover shell commands, though, not every tool, so also think about which accounts you connect. [Permission modes](https://docs.openclaw.ai/tools/permission-modes)
+
+## Can the agent rewrite its own Ground?
+
+Yes. "This agent cannot modify its own Ground" is an instruction. Nothing in OpenClaw locks a single file. You have two ways to back it up:
+
+- **Keep the workspace in git.** A changed line shows up as a diff.
+- **Make the workspace read-only.** If you run the agent in a sandbox, setting `agents.defaults.sandbox.workspaceAccess` to `"ro"` turns off its editing tools there. It can't edit anything else in the workspace either, and remote sandboxes need their own controls. [Sandbox docs](https://docs.openclaw.ai/gateway/sandboxing/workspace-access)
 
 ## The same file works elsewhere
 
