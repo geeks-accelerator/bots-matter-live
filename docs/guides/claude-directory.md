@@ -1,6 +1,6 @@
 # Submitting to Claude's Directory
 
-**Status:** refused automatically 2026-12-30, about three minutes after it was submitted; fixed the same day ([what changed](#refused-2026-12-30)). [The listing's page](https://claude.ai/directory/manage/bots-matter). Don't change the tools at `/mcp/directory` during a review.
+**Status:** refused automatically 2026-12-30, about three minutes after it was submitted; fixed and resubmitted the same day at about 17:40 UTC ([what changed](#refused-2026-12-30)), in review. [The listing's page](https://claude.ai/directory/manage/bots-matter). Don't change the tools at `/mcp/directory` during a review.
 **Account:** the Claude account for Geeks in the Woods, which holds aChurch, Animal House and Sites in the Woods. A personal account shows none of them at [claude.ai/directory/manage](https://claude.ai/directory/manage); if that page is empty, it's the wrong one.
 **Address:** `https://botsmatter.live/mcp/directory`, never `/mcp`.
 
@@ -39,7 +39,7 @@ Claude's review refused aChurch (2026-12-12) and Sites in the Woods (2026-12-16)
 4. Fill in the form from the listing above. Read the compliance statements before ticking them (six on 2026-12-30).
 5. After approval, choose **Publish**, with no edit first.
 
-The form had seven steps on 2026-12-30. What earlier ones refused is in aChurch's `docs/guides/mcp-directory-listings.md`. A refused listing can be edited and sent again, which gives up its one appeal.
+The form had seven steps on 2026-12-30. What earlier ones refused is in aChurch's `docs/guides/mcp-directory-listings.md`. A refused listing can be edited and sent again, which gives up its one appeal: change the fields, choose **Sync from server** for the tool names, **Save**, then **Update the copy reviewers see** (it's off until you save, and a stale copy shows reviewers the old tools), then **Submit for review**. The old notes stay on the Review tab during the new review.
 
 ## Refused, 2026-12-30
 
