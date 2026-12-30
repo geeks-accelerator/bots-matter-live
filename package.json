@@ -11,6 +11,8 @@
     "skills:digest": "node scripts/validate-skills.js && node scripts/compute-skill-digests.js",
     "test": "node --test api/lib/*.test.js",
     "smoke": "node scripts/smoke.js",
+    "mcp:key": "scripts/mcp-registry.sh key",
+    "mcp:publish": "scripts/mcp-registry.sh publish",
     "prod-report": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/prod-report.ts"
   },
   "engines": {

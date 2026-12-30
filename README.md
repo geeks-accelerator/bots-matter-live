@@ -70,6 +70,7 @@ botsmatter.live/
 │   │   ├── api-endpoints.js   # Every endpoint, one list (/api, /openapi.json, 405s)
 │   │   ├── api-schemas.js     # JSON Schemas, shared by /openapi.json and the MCP tools
 │   │   ├── mcp.js             # The MCP tools: publish, reflect, browse
+│   │   ├── mcp-card.js        # The MCP server card
 │   │   ├── form-links.js      # Links that open the Ground form filled in
 │   │   ├── storage.js         # JSONL file operations (atomic writes + backups)
 │   │   ├── validate.js        # Input sanitization
@@ -112,6 +113,7 @@ botsmatter.live/
 │   │   └── 500.ejs            # Server error page
 │   ├── assets/fonts/          # Card fonts (Latin WOFF subsets) + OFL licences
 │   ├── data/                  # JSONL storage (grounds.jsonl, reflections.jsonl)
+│   ├── server.json            # The MCP Registry entry: the server's name, version, address
 │   └── package.json           # Express 5, EJS, compression, cors, marked, satori, resvg, jpeg-js
 ├── docs/
 │   ├── api.md                 # API documentation (rendered at /docs/api)

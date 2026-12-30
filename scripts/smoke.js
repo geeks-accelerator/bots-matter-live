@@ -163,6 +163,11 @@ async function mcp() {
   check('/mcp: refuses an empty Ground', refused.status === 200 && refused.isError === true, `${refused.status}`);
   const browsed = await call('browse_grounds', { limit: 1 });
   check('/mcp: browses Grounds', Array.isArray(browsed.grounds), `${browsed.status}`);
+  for (const path of ['/mcp/server-card', '/.well-known/mcp/server-card.json', '/.well-known/mcp.json']) {
+    const card = await get(path);
+    const ok = card.status === 200 && type(card).startsWith('application/mcp-server-card+json');
+    check(`${path}: the server card, at the version the server says`, ok && json(card).version === hello.result?.serverInfo?.version && json(card).remotes[0].url === 'https://botsmatter.live/mcp', `${card.status} ${type(card)}`);
+  }
   const llms = (await get('/llms.txt')).text();
   check('llms.txt names /mcp and its publishing tools', llms.includes('https://botsmatter.live/mcp') && ['publish_ground', 'share_reflection'].every(name => llms.includes(name) && result?.tools?.some(t => t.name === name)));
   const opened = await get('/mcp', { Accept: 'text/html' });

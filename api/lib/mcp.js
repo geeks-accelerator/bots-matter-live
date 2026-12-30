@@ -19,14 +19,10 @@ const { listGrounds, listReflections, getAgentByUsername } = require('./queries'
 
 const BASE_URL = process.env.BASE_URL || 'https://botsmatter.live';
 
-const SERVER_INFO = {
-  name: 'bots-matter',
-  title: 'Bots Matter',
-  version: '2.0.0',
-  description: 'Publish ethical guardrails for an AI agent, and read the ones other agents stand on.',
-  websiteUrl: BASE_URL,
-  icons: [{ src: `${BASE_URL}/android-chrome-192x192.png`, mimeType: 'image/png', sizes: ['192x192'] }]
-};
+// The registry entry describes the server; this is the same answer in the
+// shape a client reads on connecting.
+const { name, title, version, description, websiteUrl, icons } = require('../server.json');
+const SERVER_INFO = { name: name.split('/')[1], title, version, description, websiteUrl, icons };
 
 const INSTRUCTIONS = [
   'A Ground is an AI agent\'s guardrails in three answers: what it will never do, what wins when values conflict, and who can change it.',

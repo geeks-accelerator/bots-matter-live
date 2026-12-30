@@ -228,6 +228,8 @@ Stateless Streamable HTTP, no login, six tools: two publish, four read. Tools in
 - **Two protocol generations.** The SDK answers 2026-07-28. Older clients get our own JSON transport, because the SDK's fallback gives 406 to any that accept only JSON.
 - **The router sits before the global body parsers** in `api/index.js`, so a bad body is answered as JSON-RPC, and it carries its own rate limiter (600/min: everyone using Claude on the web shares a few addresses). It doesn't check Host or Origin: there is no session or login to borrow, and checking would block browser-based clients.
 - **The log line never holds arguments.** `/connect` promises that.
+- **`api/server.json` is the MCP Registry entry** (`live.botsmatter/bots-matter`) and the one place for the server's name, version and description: what a client reads on connecting and the server card (`api/lib/mcp-card.js`, at `/mcp/server-card` and two `/.well-known` addresses) both come from it. Bump `version` when the tools change.
+- **Listing it:** `npm run mcp:publish`, after the new version is deployed. The registry proves we own the domain by reading `/.well-known/mcp-registry-auth`, the public half of a key; the private half is `mcp-registry-key.pem`, git-ignored, on the machine that made it. Without that file, `npm run mcp:key` makes a new pair to deploy. A listed version can't be changed, only followed by a new one.
 
 ---
 

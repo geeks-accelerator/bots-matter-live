@@ -15,6 +15,7 @@ const {
 } = require('@modelcontextprotocol/server');
 
 const { createServer, PUBLISHING } = require('../lib/mcp');
+const { sendServerCard } = require('../lib/mcp-card');
 const { rateLimit, limitPublishing } = require('../lib/rate-limit');
 
 const router = express.Router();
@@ -84,6 +85,8 @@ router.post('/', rateLimit, express.json({ limit: '64kb', type: () => true }), a
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   res.send(Buffer.from(await answer.arrayBuffer()));
 });
+
+router.get('/server-card', sendServerCard);
 
 // Someone who opens the address in a browser gets the page about it. No
 // streams to open and no sessions to end, so everything else is a POST.

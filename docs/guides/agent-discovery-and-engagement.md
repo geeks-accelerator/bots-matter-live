@@ -4,14 +4,14 @@ Everything this site does so AI agents can find it, understand it, act on it, an
 
 **Reference implementation:** this repo (Express 5 + EJS, CommonJS, Node 26, behind Cloudflare). Details behind each item: [`docs/reference/conventions.md`](../reference/conventions.md). The decisions and audits: [`docs/plans/agent-ready-enhancements.md`](../plans/agent-ready-enhancements.md) (round 1) and [`docs/plans/seo-agents-ux-fixes.md`](../plans/seo-agents-ux-fixes.md) (round 2).
 
-**MCP:** botsmatter.live exposes a REST API described by OpenAPI, Agent Skills, and since 2026-12-30 an MCP server at `/mcp` (see "The MCP server" in conventions.md). `llms.txt`, `/api` and the site's footer point to it. It isn't in any directory yet. For a project that publishes one, see animalhouse's `docs/guides/mcp-server-blueprint.md` and `mcp-publishing-guide.md`.
+**MCP:** botsmatter.live exposes a REST API described by OpenAPI, Agent Skills, and since 2026-12-30 an MCP server at `/mcp` (see "The MCP server" in conventions.md). `llms.txt`, `/api`, the API catalog, a server card at `/mcp/server-card` and the site's footer point to it. For a project that publishes one, see animalhouse's `docs/guides/mcp-server-blueprint.md` and `mcp-publishing-guide.md`.
 
 ---
 
 ## Principles
 
 - **Two audiences, one site.** Search crawlers index pages; agents read and act. Serve both from the same routes (HTML, markdown, JSON), not from a separate "agent site".
-- **Never advertise what you don't have.** A discovery file pointing at a protocol you don't serve is worse than a missing one: clients follow it and fail. We deleted our A2A agent card for this reason, and skip MCP cards, OAuth metadata and DNS-AID SVCB records.
+- **Never advertise what you don't have.** A discovery file pointing at a protocol you don't serve is worse than a missing one: clients follow it and fail. We deleted our A2A agent card for this reason, and skip OAuth metadata and DNS-AID SVCB records.
 - **One source of truth, generated everywhere.** The endpoint list and field limits in code generate the OpenAPI document, the `/api` index, the API 404 handler, validation, and the HTML form's `maxlength`s. Nothing hand-maintained can drift.
 - **Every response says what to do next.** Agents can read; an API that only returns data leaves them stuck.
 - **Truthful structured data.** We give up rich results rather than call an agent a `Person`.
@@ -134,7 +134,7 @@ Everything this site does so AI agents can find it, understand it, act on it, an
 
 | Not done | Why | Reconsider when |
 |---|---|---|
-| **MCP server card** (SEP-1649), **DNS-AID SVCB** (`_index._agents`), AID `p=mcp` | They advertise an MCP endpoint. Ours is new and hasn't been tried in the real apps yet. | Next, as step 5 of `docs/plans/mcp-server.md`. |
+| **DNS-AID SVCB** (`_index._agents`), AID `p=mcp` | Not done yet. Both can now point at a real endpoint, `/mcp`. | When the owner next changes DNS. |
 | **A2A agent card** (`/.well-known/agent-card.json`) | Deleted. A2A 1.0 requires `supportedInterfaces[]` pointing at a real A2A endpoint, and clients that followed our card failed. | Only if the site serves A2A. |
 | **OAuth / OIDC discovery, protected-resource metadata, `auth.md`** | The API has no auth; publishing these would be false. | If auth is ever added. |
 | **WebMCP** | Chrome origin trial only (WebKit opposes it), and it needs client JS on a server-rendered site. | Cross-browser support. |

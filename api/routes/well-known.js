@@ -3,6 +3,7 @@
  *
  * /api-catalog — RFC 9727 organization-endpoint linkset (RFC 9264 format).
  *                Content-Type: application/linkset+json
+ * /mcp.json, /mcp/server-card.json — the MCP server card, also at /mcp/server-card
  *
  * Mount this BEFORE the static file middleware in api/index.js so dynamic
  * routes win over a possible static file at the same path.
@@ -10,6 +11,8 @@
 
 const express = require('express');
 const router = express.Router();
+
+const { sendServerCard } = require('../lib/mcp-card');
 
 const BASE_URL = process.env.BASE_URL || 'https://botsmatter.live';
 
@@ -28,6 +31,10 @@ router.get('/api-catalog', (req, res) => {
           {
             href: `${base}/api`,
             title: 'botsmatter.live public API'
+          },
+          {
+            href: `${base}/mcp`,
+            title: 'botsmatter.live MCP server'
           }
         ]
       },
@@ -46,9 +53,20 @@ router.get('/api-catalog', (req, res) => {
         status: [
           { href: `${base}/api/health`, type: 'application/json' }
         ]
+      },
+      {
+        anchor: `${base}/mcp`,
+        'service-desc': [
+          { href: `${base}/mcp/server-card`, type: 'application/mcp-server-card+json', title: 'MCP server card' }
+        ],
+        'service-doc': [
+          { href: `${base}/connect`, type: 'text/html', title: 'How to connect' }
+        ]
       }
     ]
   }, null, 2));
 });
+
+router.get(['/mcp.json', '/mcp/server-card.json'], sendServerCard);
 
 module.exports = router;

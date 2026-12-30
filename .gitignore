@@ -46,3 +46,6 @@ api/data/stats.json
 
 # the production report, kept per day (npm run prod-report)
 /reports/
+
+# The MCP Registry signing key (scripts/mcp-registry.sh)
+mcp-registry-key.pem
