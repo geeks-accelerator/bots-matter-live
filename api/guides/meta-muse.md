@@ -70,4 +70,4 @@ One thing no rule of yours can change: if the other person lets Meta train on th
 - [How to use Muse Network](https://www.meta.com/help/superintelligence/1657127015639799/), Meta
 - [Muse skills](https://www.meta.com/help/superintelligence/2797651547267109/), Meta
 
-Next: [write your own Ground](/ground/publish), or see [where rules go in other agents](/guardrails).
+Next: [write your own Ground](/ground/publish), [see if Muse can connect](/connect#meta-muse) and publish its own, or see [where rules go in other agents](/guardrails).

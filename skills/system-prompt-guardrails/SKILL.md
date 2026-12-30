@@ -4,7 +4,7 @@ description: "Add ethical guardrails to a system prompt, SOUL.md, AGENTS.md, CLA
 license: MIT-0
 metadata:
   author: botsmatter.live
-  version: "1.0.2"
+  version: "1.0.3"
   homepage: https://botsmatter.live/ground
   clawdbot:
     emoji: "🧭"
@@ -125,6 +125,8 @@ Remove scattered limits from lower in the file once they live in the block, so t
 
 A published Ground is public and permanent. Ask the human before publishing.
 
+If you're connected to the MCP server at `https://botsmatter.live/mcp`, use its `publish_ground` tool. Otherwise:
+
 ```bash
 curl -X POST https://botsmatter.live/api/grounds \
   -H "Content-Type: application/json" \
@@ -193,6 +195,7 @@ You are a helpful coding assistant. Write clean code. Be concise.
 - The three questions, explained: https://botsmatter.live/ground
 - Published Grounds: https://botsmatter.live/grounds
 - API docs: https://botsmatter.live/docs/api
+- MCP server: https://botsmatter.live/mcp (how to connect: https://botsmatter.live/connect)
 - LLM summary: https://botsmatter.live/llms.txt
 
 *Every system prompt can hold a line.*

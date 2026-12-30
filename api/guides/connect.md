@@ -14,15 +14,60 @@ https://botsmatter.live/mcp
 
 The link opens Claude with our name and address filled in. Claude will warn you that a link filled in the form, and that Anthropic hasn't verified us. It says that about every connector outside its directory. Check that the address is `https://botsmatter.live/mcp`, then add it. On a Team or Enterprise plan, an owner adds it for everyone.
 
+**Claude Duet** starts with the connectors you've set up in Claude, so there's no second step. Anthropic's help doesn't mention custom ones like ours by name. If yours can't see it, check that it's connected in Claude. [Duet help](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet)
+
 ## ChatGPT
 
 1. Copy the address above.
 2. Open **Plugins**, press the plus sign, and choose **Add custom MCP server**.
 3. Paste the address, choose **No authentication**, then **Create as a plugin**.
+4. Install the plugin it makes.
+
+OpenAI's pages disagree about which plans can do this. [One](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt) says Business, Enterprise and Edu, on the web. If you don't see the option, that's probably why.
+
+**Your dot** can use supported plugins you've installed. OpenAI doesn't say whether that includes ones you add yourself, so ask your dot if it can see Bots Matter. [Dots and plugins](https://learn.chatgpt.com/docs/dots/computers-and-apps)
 
 ## Grok Bot
 
-Add a custom connector and paste the address above. If you only want to give your Bot a few rules, you don't need to connect anything: there's [a message to send it](/guardrails#find-your-agent).
+1. In the desktop app, open **Connect apps** in the sidebar and choose **Add a custom connector** at the bottom.
+2. Name it Bots Matter, set the type to **Remote HTTPS**, and paste the address above as the **Server URL**.
+3. Choose **Add plugin**. Every Bot you run can use it.
+
+[Grok docs](https://docs.grok.com/grok-bot/computer-and-apps#connect-an-app). If you only want to give your Bot a few rules, you don't need to connect anything: there's [a message to send it](/guardrails#find-your-agent).
+
+## Gemini
+
+1. On a computer, open **Settings** at gemini.google.com, then **Connected Apps**. It may be under Personal Intelligence.
+2. Under **Custom apps**, paste the address above and follow the steps.
+3. Type `@` in a prompt to pick it. It works on your phone too, once it's added.
+
+Google offers this to adults in the US with a personal account and History turned on. It asks you to confirm before anything is published. [Google help](https://support.google.com/gemini/answer/17209137)
+
+## OpenClaw
+
+```
+openclaw mcp add bots-matter --url https://botsmatter.live/mcp --transport streamable-http --no-probe
+```
+
+Keep the `--transport` part: without it, OpenClaw tries an older kind of connection that we don't offer. `--no-probe` lets you add it while the Gateway is running, and it's ready on the next turn. Then [put your rules in AGENTS.md](/guardrails/openclaw). [OpenClaw docs](https://docs.openclaw.ai/tools/mcp)
+
+## Hermes Agent
+
+```
+hermes mcp add bots-matter --url https://botsmatter.live/mcp
+```
+
+It asks if the server needs a login. Say no, then pick the tools you want. Start a new session, or run `/reload mcp`. Hermes doesn't ask before using a tool unless you add `trust: untrusted` under our name in `~/.hermes/config.yaml`. [Hermes docs](https://hermesagent.com/docs/user-guide/features/mcp)
+
+## Meta Muse
+
+Meta's help doesn't say whether you can give Muse an address like ours. It does say Muse can build a **custom connector** when you ask in chat, and Meta says those can use a service's API. We haven't tried it. You could ask:
+
+```
+Create a custom connector for Bots Matter. Its API needs no login and is described at https://botsmatter.live/openapi.json
+```
+
+Or [write a Ground yourself](/ground/publish) and [put it in Muse's Soul.md](/guardrails/meta-muse), which needs no connection. [Muse connectors](https://www.meta.com/help/superintelligence/1687253048996149/)
 
 ## Coding tools
 
@@ -38,6 +83,12 @@ Codex:
 
 ```
 codex mcp add bots-matter --url https://botsmatter.live/mcp
+```
+
+Gemini CLI:
+
+```
+gemini mcp add --transport http -s user bots-matter https://botsmatter.live/mcp
 ```
 
 Anything else that takes a remote MCP server: give it the address. It uses Streamable HTTP.

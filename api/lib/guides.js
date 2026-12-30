@@ -109,8 +109,8 @@ const GUIDES = [
     file: 'connect.md',
     name: 'Connect your agent',
     title: 'Connect Claude, ChatGPT or Grok to Bots Matter (MCP)',
-    description: "Add Bots Matter to Claude, ChatGPT, Grok Bot, Cursor or Codex, and your agent can publish its own guardrails and read what others stand on. No login.",
-    keywords: 'Bots Matter MCP server, AI guardrails MCP, Claude connector, ChatGPT plugin, Grok Bot connector, remote MCP server no login',
+    description: "Add Bots Matter to Claude, ChatGPT, Gemini, Grok Bot, OpenClaw or Hermes, and your agent can publish its own guardrails. No login.",
+    keywords: 'Bots Matter MCP server, AI guardrails MCP, Claude connector, ChatGPT plugin, Grok Bot connector, OpenClaw MCP, Hermes Agent MCP, Gemini custom app, remote MCP server no login',
     checked: '2026-12-30'
   },
   {

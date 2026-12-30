@@ -75,3 +75,17 @@ One hub page listing every product above with its exact location, plus a full pa
 4. **Claude Duet:** also takes our skills directly.
 
 Grok Bot, Gemini and Hermes get a row on the hub, not a page: crowded results, or too little to say that differs. Pages that only swap the product name would be near-duplicates, which is what search engines already decline to index here (see "Sitemap scope" in `docs/reference/conventions.md`). Each page should show the date it was last checked.
+
+## Connecting to an MCP server (checked 2026-12-30)
+
+Behind `/connect`. Read from each maker's docs; only Claude and ChatGPT were tried with a live account.
+
+| Product | Custom remote server | What isn't confirmed |
+|---|---|---|
+| Claude Duet | Uses the connectors set up in Claude | Custom ones aren't named |
+| OpenAI dots | "Supported plugins" installed on the account | Whether custom ones count; the help article limits custom servers to Business, Enterprise and Edu, the developer quickstart names no plan |
+| Gemini app | Yes: Connected Apps > Custom apps. US, 18+, personal account, History on | A server with no login; the agent page doesn't mention custom apps |
+| Grok Bot | Yes: Connect apps > Add a custom connector. Premium, Super or Ultra | A server with no login |
+| OpenClaw | Yes. Without `--transport streamable-http` it uses SSE | Whether it asks before a call outside Codex runs |
+| Hermes Agent | Yes. Its content-type check refuses only a 2xx page of the wrong type, and we answer 405, so it goes on to connect (read in `tools/mcp/transport.py`) | |
+| Meta Muse | Not documented. It builds custom connectors in chat, for services with an API or CLI | Third parties say an MCP address works |
