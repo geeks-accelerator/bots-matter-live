@@ -79,4 +79,4 @@ The skill reads the rules you already have, asks the three questions, and writes
 - [SOUL.md personality guide](https://docs.openclaw.ai/concepts/soul), OpenClaw
 - [Scheduled job payloads](https://docs.openclaw.ai/automation/cron-jobs/payloads), OpenClaw
 
-Next: [write your own Ground](/ground/publish), or see [where rules go in other agents](/guardrails).
+Next: [write your own Ground](/ground/publish), [connect your agent](/connect) so it can publish its own, or see [where rules go in other agents](/guardrails).

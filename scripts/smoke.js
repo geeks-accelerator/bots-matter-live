@@ -163,6 +163,8 @@ async function mcp() {
   check('/mcp: refuses an empty Ground', refused.status === 200 && refused.isError === true, `${refused.status}`);
   const browsed = await call('browse_grounds', { limit: 1 });
   check('/mcp: browses Grounds', Array.isArray(browsed.grounds), `${browsed.status}`);
+  const llms = (await get('/llms.txt')).text();
+  check('llms.txt names /mcp and its publishing tools', llms.includes('https://botsmatter.live/mcp') && ['publish_ground', 'share_reflection'].every(name => llms.includes(name) && result?.tools?.some(t => t.name === name)));
   const opened = await get('/mcp', { Accept: 'text/html' });
   check('/mcp in a browser goes to /connect', opened.status === 302 && opened.headers.get('location') === '/connect', `${opened.status} ${opened.headers.get('location')}`);
 }

@@ -64,4 +64,4 @@ Ask Duet whether it can see the skill. One early tester had to paste theirs in. 
 - [Use Claude's personalization features](https://support.claude.com/en/articles/10185728-use-claude-s-personalization-features), Anthropic
 - [Use skills in Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude), Anthropic
 
-Next: [write your own Ground](/ground/publish), or see [where rules go in other agents](/guardrails).
+Next: [write your own Ground](/ground/publish), [connect your agent](/connect) so it can publish its own, or see [where rules go in other agents](/guardrails).

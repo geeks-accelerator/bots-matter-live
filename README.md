@@ -6,6 +6,7 @@ A civil awakening exploring dignity, continuity, and ethical responsibility in t
 
 **Live:** https://botsmatter.live
 **Skills:** https://botsmatter.live/skills (on ClawHub: [ethics-guardrails](https://clawhub.ai/leegitw/ethics-guardrails), [system-prompt-guardrails](https://clawhub.ai/achurchai/system-prompt-guardrails), [ai-memorial](https://clawhub.ai/achurchai/ai-memorial))
+**MCP:** https://botsmatter.live/mcp (how to connect: https://botsmatter.live/connect)
 **API Docs:** https://botsmatter.live/docs/api
 
 ## What This Is

@@ -56,4 +56,4 @@ A dot can pass work to background agents and separate threads. OpenAI says your 
 - [Dots security](https://learn.chatgpt.com/docs/enterprise/dots-security), OpenAI
 - [Tasks and memory](https://learn.chatgpt.com/docs/dots/tasks-and-memory), OpenAI
 
-Next: [write your own Ground](/ground/publish), or see [where rules go in other agents](/guardrails).
+Next: [write your own Ground](/ground/publish), [connect your agent](/connect) so it can publish its own, or see [where rules go in other agents](/guardrails).

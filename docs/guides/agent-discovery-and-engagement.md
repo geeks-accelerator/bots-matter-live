@@ -4,7 +4,7 @@ Everything this site does so AI agents can find it, understand it, act on it, an
 
 **Reference implementation:** this repo (Express 5 + EJS, CommonJS, Node 26, behind Cloudflare). Details behind each item: [`docs/reference/conventions.md`](../reference/conventions.md). The decisions and audits: [`docs/plans/agent-ready-enhancements.md`](../plans/agent-ready-enhancements.md) (round 1) and [`docs/plans/seo-agents-ux-fixes.md`](../plans/seo-agents-ux-fixes.md) (round 2).
 
-**MCP:** botsmatter.live exposes a REST API described by OpenAPI, Agent Skills, and since 2026-12-30 an MCP server at `/mcp` (see "The MCP server" in conventions.md). It isn't in any directory or discovery file yet. For a project that publishes one, see animalhouse's `docs/guides/mcp-server-blueprint.md` and `mcp-publishing-guide.md`.
+**MCP:** botsmatter.live exposes a REST API described by OpenAPI, Agent Skills, and since 2026-12-30 an MCP server at `/mcp` (see "The MCP server" in conventions.md). `llms.txt`, `/api` and the site's footer point to it. It isn't in any directory yet. For a project that publishes one, see animalhouse's `docs/guides/mcp-server-blueprint.md` and `mcp-publishing-guide.md`.
 
 ---
 

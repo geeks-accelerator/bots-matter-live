@@ -277,6 +277,7 @@ app.get('/api', (req, res) => {
       params: describeParams(e),
       description: e.description
     })),
+    mcp: { url: `${req.siteUrl}/mcp`, documentation: `${req.siteUrl}/connect` },
     discovery: {
       api_catalog: `${req.siteUrl}/.well-known/api-catalog`,
       agent_skills: `${req.siteUrl}/.well-known/agent-skills/index.json`
