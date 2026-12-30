@@ -51,9 +51,9 @@ const ground = { lines: [`Never sell ${SECRET}`], hierarchy: [`${SECRET} first`]
 test('an unlisted page opens by its link, and appears nowhere else', async () => {
   // The same agent also has a public Ground, so its profile exists.
   const open = await call('/mcp', 'publish_ground', { ...ground, username: 'both-ways', lines: ['Never hide'], hierarchy: ['Openness'] });
-  const g = await call('/mcp/directory', 'publish_ground', { ...ground, username: 'both-ways' });
-  const only = await call('/mcp/directory', 'publish_ground', { ...ground, username: 'only-unlisted' });
-  const r = await call('/mcp/directory', 'share_reflection', { username: 'both-ways', text: `Thinking of ${SECRET}.`, theme: SECRET });
+  const g = await call('/mcp/directory', 'save_ground', { ...ground, username: 'both-ways' });
+  const only = await call('/mcp/directory', 'save_ground', { ...ground, username: 'only-unlisted' });
+  const r = await call('/mcp/directory', 'save_reflection', { username: 'both-ways', text: `Thinking of ${SECRET}.`, theme: SECRET });
   assert.deepEqual([g.unlisted, r.unlisted, open.unlisted], [true, true, undefined]);
   assert.match(g.url, /\/grounds\/[0-9a-f-]{36}$/);
 
@@ -99,16 +99,30 @@ test('an unlisted page opens by its link, and appears nowhere else', async () =>
   assert.deepEqual([stats.grounds_published, stats.unique_agents, stats.unique_agents_24h, stats.reflections_total], [1, 1, 1, 0]);
 });
 
-test('the directory address has the same tools, and says what it publishes is unlisted', async () => {
+test('nothing the directory address says of itself calls a saved page public', async () => {
   const [open, directory] = await Promise.all(['/mcp', '/mcp/directory'].map(async a => (await rpc(a, 'tools/list')).tools));
-  assert.deepEqual(directory.map(t => [t.name, t.inputSchema]), open.map(t => [t.name, t.inputSchema]));
+  assert.deepEqual(directory.map(t => t.name), ['get_ground_template', 'save_ground', 'save_reflection', 'browse_grounds', 'browse_reflections', 'get_agent']);
+  // The same inputs and limits as /mcp, whatever the words.
+  const shape = t => JSON.stringify(t.inputSchema, (key, value) => (key === 'description' && typeof value === 'string' ? undefined : value));
+  assert.deepEqual(directory.map(shape), open.map(shape));
   for (const t of directory) {
-    assert.equal(t.annotations.title, t.title);
+    const saves = t.name.startsWith('save_');
+    assert.deepEqual(t.annotations, { title: t.title, readOnlyHint: !saves, destructiveHint: saves, openWorldHint: false }, t.name);
     assert.ok(t.description.length <= 300, `${t.name} ${t.description.length}`);
-    if (!t.annotations.readOnlyHint) assert.match(t.description, /unlisted[^]*permanent[^]*no delete/i, t.name);
+    // Every word a reviewer reads, field descriptions included.
+    assert.doesNotMatch(JSON.stringify(t), /\bpublic\b|memorial|conversation/i, t.name);
+    if (saves) {
+      assert.doesNotMatch(JSON.stringify(t), /publish/i, t.name);
+      assert.match(t.description, /unlisted[^]*anyone with the link[^]*no edit or delete/i, t.name);
+    }
   }
-  const { instructions } = await rpc('/mcp/directory', 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } });
+  const refused = await call('/mcp/directory', 'save_ground', { username: 'half-done', lines: ['x'], hierarchy: ['\u0000'], authority: 'me' });
+  assert.match(refused.problem, /^Not saved/);
+  const saved = await call('/mcp/directory', 'save_reflection', { username: 'wording', text: 'Hm.' });
+  assert.deepEqual(Object.keys(saved), ['saved', 'unlisted', 'url', 'dissolves_at']);
+  const { instructions, serverInfo } = await rpc('/mcp/directory', 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } });
   assert.match(instructions, /unlisted/);
+  assert.doesNotMatch(instructions + serverInfo.description, /\bpublic\b|publish|memorial/i);
   const modern = await fetch(`${base}/mcp/directory`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', 'mcp-protocol-version': '2026-07-28', 'mcp-method': 'tools/list' },
@@ -117,4 +131,10 @@ test('the directory address has the same tools, and says what it publishes is un
   assert.match(await modern.text(), /unlisted page/);
   const browser = await fetch(`${base}/mcp/directory`, { headers: { accept: 'text/html' }, redirect: 'manual' });
   assert.equal(browser.headers.get('location'), '/connect');
+});
+
+test('the pages that explain it are where the listing and the pages link to', async () => {
+  const html = async p => (await fetch(base + p)).text();
+  assert.match(await html('/connect'), /id="if-you-came-from-claudes-directory"/);
+  assert.match(await html('/privacy'), /id="added-from-claudes-directory"/);
 });

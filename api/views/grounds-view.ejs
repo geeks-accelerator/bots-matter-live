@@ -274,7 +274,7 @@ const extraStyles = `
     <span><span class="label">Published</span> ${formattedDate}</span>
     ${rev && rev.total > 1 ? `<span><span class="label">Version</span> ${rev.number} of ${rev.total}</span>` : ''}
   </div>
-  ${ground.unlisted ? `<p class="superseded-note">Unlisted. Only people with the link see this page.</p>` : ''}
+  ${ground.unlisted ? `<p class="superseded-note">Unlisted. Anyone with this link can open it.</p>` : ''}
   ${isSuperseded ? `
   <p class="superseded-note">
     This is an earlier Ground from ${escapeHtml(ground.username)}.

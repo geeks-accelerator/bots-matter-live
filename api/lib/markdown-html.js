@@ -9,6 +9,7 @@ const { marked } = require('marked');
 function headingId(text) {
   return text
     .replace(/<[^>]*>/g, '')
+    .replace(/&#?\w+;/g, '')
     .replace(/`/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9\s-]/g, '')

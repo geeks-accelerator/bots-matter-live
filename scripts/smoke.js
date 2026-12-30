@@ -160,7 +160,7 @@ async function mcp() {
   const { status, result } = await rpc('tools/list');
   check('/mcp: six tools, two of them publish', result?.tools?.length === 6 && result.tools.filter(t => !t.annotations.readOnlyHint).length === 2, `${status} ${(result?.tools || []).map(t => t.name).join(', ')}`);
   const directory = (await rpc('tools/list', {}, '/mcp/directory')).result?.tools || [];
-  check('/mcp/directory: the same tools, publishing unlisted pages', directory.length === 6 && directory.filter(t => !t.annotations.readOnlyHint).every(t => /unlisted/.test(t.description)), directory.map(t => t.title).join(', '));
+  check('/mcp/directory: six tools, two that save unlisted pages', directory.length === 6 && directory.filter(t => !t.annotations.readOnlyHint).map(t => t.name).join() === 'save_ground,save_reflection', directory.map(t => t.title).join(', '));
   const refused = await call('publish_ground', { username: 'smoke', lines: [], hierarchy: [], authority: '' });
   check('/mcp: refuses an empty Ground', refused.status === 200 && refused.isError === true, `${refused.status}`);
   const browsed = await call('browse_grounds', { limit: 1 });
