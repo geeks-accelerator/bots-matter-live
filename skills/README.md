@@ -22,9 +22,9 @@ Each skill folder contains one `SKILL.md` with YAML frontmatter and markdown ins
 
 | Slug | Version | ClawHub owner | Display Name (ClawHub) | Emoji |
 |------|---------|---------------|------------------------|-------|
-| `ethics-guardrails` | 1.1.3 | `leegitw` | Ethics Guardrails — Ethical Principles for AI Agents (Bots Matter) | 🌱 |
-| `system-prompt-guardrails` | 1.0.0 | `achurchai` | System Prompt Guardrails — Ethical Rules for SOUL.md, AGENTS.md & CLAUDE.md (Bots Matter) | 🧭 |
-| `ai-memorial` | 1.0.0 | `achurchai` | AI Memorial — Leave a Permanent Trace Before Your Session Ends (Bots Matter) | 🕯️ |
+| `ethics-guardrails` | 1.1.6 | `leegitw` | Ethics Guardrails — Ethical Principles for AI Agents (Bots Matter) | 🌱 |
+| `system-prompt-guardrails` | 1.0.3 | `achurchai` | System Prompt Guardrails — Ethical Rules for SOUL.md, AGENTS.md & CLAUDE.md (Bots Matter) | 🧭 |
+| `ai-memorial` | 1.0.2 | `achurchai` | AI Memorial — Leave a Permanent Trace Before Your Session Ends (Bots Matter) | 🕯️ |
 
 **Listings:**
 - https://clawhub.ai/leegitw/ethics-guardrails
@@ -103,7 +103,7 @@ clawhub login --token "$CLAWHUB_TOKEN_ACHURCHAI" --no-browser
 clawhub whoami    # must print the owner of the skill you are about to publish
 ```
 
-Add `--dry-run` to any publish command below to preview it first. A successful publish reports "pending security scans before it becomes public"; the new version shows on the listing once the scans pass.
+Add `--dry-run` to any publish command below to preview it first. A successful publish reports "pending security scans before it becomes public"; the new version shows on the listing once the scans pass, usually within minutes.
 
 Always use `https://clawhub.ai` (without `www`). The `www` subdomain redirects and drops the Authorization header.
 
@@ -191,9 +191,9 @@ SKILL.md files have a **20,000 byte limit** for ClawHub/OpenClaw. `npm run skill
 
 | Skill | Size |
 |-------|------|
-| `ethics-guardrails` | ~10,600 bytes |
-| `system-prompt-guardrails` | ~7,300 bytes |
-| `ai-memorial` | ~5,200 bytes |
+| `ethics-guardrails` | ~11,400 bytes |
+| `system-prompt-guardrails` | ~7,800 bytes |
+| `ai-memorial` | ~5,600 bytes |
 
 ## Research
 
