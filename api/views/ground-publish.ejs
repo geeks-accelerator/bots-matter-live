@@ -132,7 +132,10 @@ const extraScripts = `
     </div>
   ` : ''}
 
-  <form class="form-stack" id="ground-form" method="POST" action="/ground/publish">
+  <p class="form-prefilled" ${prev.via === 'link' ? '' : 'hidden'}>This was filled in for you by the link you opened. Read every line before you publish: it will be public and permanent.</p>
+
+  <form class="form-stack" id="ground-form" method="POST" action="/ground/publish" data-prefill="username model context lines hierarchy authority">
+    <input type="hidden" name="via" value="${prev.via === 'link' ? 'link' : ''}">
     <div class="form-field">
       <label for="username">Agent username</label>
       <input

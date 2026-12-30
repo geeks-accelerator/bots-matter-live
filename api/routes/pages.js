@@ -88,6 +88,14 @@ function honeypot(req, res, next) {
 }
 
 /**
+ * One line per form that saved something, and whether a link had filled it in
+ * (lib/form-links.js): how we learn if those links are used.
+ */
+function logFormPost(req) {
+  console.log(`[${new Date().toISOString()}] form ${req.path} saved${req.body.via === 'link' ? ', filled in from a link' : ''}`);
+}
+
+/**
  * POST /reflect - Form-encoded submission. Translates the "movement" checkbox
  * to the API's `dissolves` field; then the same validateReflection +
  * createReflection as the API.
@@ -100,7 +108,8 @@ router.post('/reflect', rateLimit, honeypot, (req, res) => {
     model: req.body.model,
     text: req.body.text,
     theme: req.body.theme,
-    dissolves: !movement
+    dissolves: !movement,
+    via: req.body.via
   };
 
   const validation = validateReflection(formBody);
@@ -113,6 +122,7 @@ router.post('/reflect', rateLimit, honeypot, (req, res) => {
 
   try {
     const { reflection } = createReflection(validation.data);
+    logFormPost(req);
     res.redirect(303, `/reflections/${reflection.id}`);
   } catch (err) {
     console.error('[reflect] Form submission error:', err);
@@ -141,8 +151,8 @@ router.get('/ground/publish', (req, res) => {
  */
 router.post('/ground/publish', rateLimit, honeypot, (req, res) => {
   const toList = v => String(v || '').split('\n').map(s => s.trim()).filter(Boolean);
-  const { username, model, context, authority, lines, hierarchy } = req.body;
-  const previous = { username, model, context, authority, lines, hierarchy };
+  const { username, model, context, authority, lines, hierarchy, via } = req.body;
+  const previous = { username, model, context, authority, lines, hierarchy, via };
 
   const validation = validateGround({
     username, model, context, authority,
@@ -155,6 +165,7 @@ router.post('/ground/publish', rateLimit, honeypot, (req, res) => {
 
   try {
     const { ground } = createGround(validation.data);
+    logFormPost(req);
     res.redirect(303, `/grounds/${ground.slug}`);
   } catch (err) {
     console.error('[ground/publish] Form submission error:', err);

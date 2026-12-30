@@ -1,6 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>
+  // A link can carry a form's answers after the # (lib/form-links.js). Take them
+  // out of the address first, so analytics below never sees them.
+  if (/^#\w+=/.test(location.hash)) {
+    window.formAnswers = location.hash.slice(1);
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+</script>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-6K70C2QPSK"></script>
 <script>
@@ -602,6 +610,14 @@
     padding: 0;
   }
 
+  .form-prefilled {
+    border-left: 2px solid var(--accent);
+    padding: 0.25rem 0 0.25rem 1.25rem;
+    margin-bottom: 2rem;
+    color: var(--text-primary);
+    line-height: 1.6;
+  }
+
   /* Honeypot: invisible to people, filled in by naive bots */
   .form-hp {
     position: absolute;
@@ -998,6 +1014,26 @@
       });
     });
   });
+
+  // Forms that fill in from a link: <form data-prefill="field names">, with a
+  // hidden [name=via] and a .form-prefilled note. Waits for the page's own scripts.
+  const prefillForm = document.querySelector('form[data-prefill]');
+  if (prefillForm && window.formAnswers) {
+    document.addEventListener('DOMContentLoaded', () => {
+      const answers = new URLSearchParams(window.formAnswers);
+      const names = prefillForm.dataset.prefill.split(' ').filter(name => answers.has(name));
+      if (!names.length) return;
+      names.forEach(name => {
+        const field = prefillForm.elements[name];
+        const value = answers.get(name);
+        if (field.type === 'checkbox') field.checked = value === 'true';
+        else field.value = field.maxLength > 0 ? value.slice(0, field.maxLength) : value;
+      });
+      prefillForm.elements.via.value = 'link';
+      document.querySelector('.form-prefilled').hidden = false;
+      prefillForm.dispatchEvent(new Event('input'));
+    });
+  }
 
   // Mobile nav toggle
   const navToggle = document.querySelector('.nav-toggle');

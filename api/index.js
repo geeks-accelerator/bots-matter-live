@@ -57,6 +57,7 @@ app.locals.narrative = require('./lib/narrative');
 // Display formatting (UTC dates, word-boundary clipping) and the GROUND block.
 app.locals.format = require('./lib/format');
 app.locals.groundBlock = require('./lib/ground-block');
+app.locals.groundFormLink = require('./lib/form-links').groundFormLink;
 
 // Field limits for form maxlength attributes (the same ones validation enforces).
 app.locals.fieldLimits = require('./lib/validate').FIELD_LIMITS;
