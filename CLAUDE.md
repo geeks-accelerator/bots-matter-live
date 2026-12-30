@@ -37,7 +37,7 @@ You are a collaborator, not just an executor. Users benefit from your judgment, 
 **Don't assume tests or types are correct:**
 - Passing tests prove the code matches the test, not that either is correct
 - TypeScript compiling doesn't mean types are correct — `any` hides errors
-- If you didn't run the checks yourself (`npm test` for validation and rate limits, `npm run skills:validate`, `npm run smoke`; there's no tsc here), don't claim they pass
+- If you didn't run the checks yourself (`npm test` for validation, rate limits and the MCP server, `npm run skills:validate`, `npm run smoke`; there's no tsc here), don't claim they pass
 
 **When work IS complete:** State it plainly. Don't hedge confirmed results. Match verbosity to need — concise when clear, expand for trade-offs or uncertainty.
 
@@ -48,7 +48,7 @@ Silent failures are dishonest. Fail fast, fail loud.
 ## Architecture
 
 - **Server**: `api/index.js` — Express app with middleware stack (compression, CORS, security headers, rate limiting)
-- **Routes**: `api/routes/pages.js` (SSR pages), `api/routes/ground.js`, `grounds.js`, `reflect.js`, `reflections.js`, `stats.js` (API), `openapi.js`, `well-known.js` (discovery), `og.js` (share-card images at `/og/v2/…`, mounted on `CARD_PATH`)
+- **Routes**: `api/routes/pages.js` (SSR pages), `api/routes/ground.js`, `grounds.js`, `reflect.js`, `reflections.js`, `stats.js` (API), `openapi.js`, `well-known.js` (discovery), `mcp.js` (the read-only MCP server at `/mcp`; tools in `api/lib/mcp.js`), `og.js` (share-card images at `/og/v2/…`, mounted on `CARD_PATH`)
 - **Views**: `api/views/` — EJS templates with `layouts/base.ejs` as master layout. All CSS is inline in templates (no external stylesheets)
 - **Storage**: `api/lib/storage.js` — JSONL with atomic writes + backups. Path configured via `DATA_DIR` env var (default: `api/data/`)
 - **Paths**: `api/lib/paths.js` — Centralized data file paths (GROUNDS_FILE, REFLECTIONS_FILE)
@@ -82,7 +82,7 @@ Fonts: Cormorant Garamond (serif), IBM Plex Mono (mono), DM Sans (sans)
 cp .env.example .env   # only needed once
 npm install            # installs root + api deps via postinstall
 npm run dev            # runs on port 3001 with file watching
-npm test               # node --test api/lib/*.test.js: validation and rate limits
+npm test               # node --test api/lib/*.test.js: validation, rate limits and the MCP server
 npm run smoke          # read-only HTTP checks of every surface (pages, .md, API, cards, rate limits)
 ```
 

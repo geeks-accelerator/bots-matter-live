@@ -1,7 +1,8 @@
 # MCP Server
 
 **Created:** 2026-12-30. **Revised the same day** after studying our three live servers: aChurch.ai, animalhouse.ai and Sites in the Woods.
-**Status:** Planned. Nothing built. A prototype ran against the real publish code and temporary data; it isn't in the repo.
+**Status:** Steps 1–3 built (2026-12-30): the forms, `/mcp` and `/connect`. Tried with Claude Code against a local server: it used the tools as intended and passed on links of 160 and 579 characters whole. Not yet tried in the Claude, ChatGPT or Grok apps (step 4), and nothing links to `/connect` until it is, apart from the sitemap and the redirect from `/mcp`.
+**Changed while building:** no Host or Origin check. There's no login or session to protect, and it would block browser-based clients.
 **Scope:** One hosted endpoint, `https://botsmatter.live/mcp`, inside the existing Express app. Six tools, all read-only. No login. A page that says how to connect.
 **The idea:** the assistant helps someone write a Ground, then hands them our publish form with the answers already filled in. They read it and press the button.
 

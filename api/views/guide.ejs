@@ -8,6 +8,8 @@ const extraStyles = `
 
   .guide .template-block { margin-bottom: 1rem; }
   .guide .copy-btn { margin-bottom: 2rem; }
+  .guide .btn-small { margin: 0 0.75rem 0.75rem 0; }
+  .guide .copy-btn + .btn-small { margin-left: 0.75rem; }
 
   .guide-checked {
     font-family: var(--mono);
@@ -28,12 +30,20 @@ const extraStyles = `
 const example = guide.ground ? `
   <div class="template-block" id="guide-ground">${groundBlock.groundBlockHtml(groundBlock.formatGroundBlock(guide.ground), escapeHtml)}</div>
   <button class="copy-btn" data-copy-target="guide-ground">Copy this Ground</button>
-  <a href="${escapeHtml(groundFormLink(guide.ground))}" class="btn btn-small" style="margin-left: 0.75rem;">Make it yours →</a>` : '';
-const content = html.replace('<p>{{GROUND}}</p>', () => example);
+  <a href="${escapeHtml(groundFormLink(guide.ground))}" class="btn btn-small">Make it yours →</a>` : '';
+// Code blocks are things to paste, so each gets a Copy button; a link in bold
+// is a button of its own.
+let blocks = 0;
+const content = html
+  .replace(/<pre><code([^>]*>[^]*?<\/code><\/pre>)/g, (_, block) => {
+    const id = `guide-code-${++blocks}`;
+    return `<pre><code id="${id}"${block}\n<button class="copy-btn" data-copy-target="${id}">Copy</button>`;
+  })
+  .replace(/<strong><a href="([^"]*)">([^<]*)<\/a><\/strong>/g, '<a href="$1" class="btn btn-small">$2</a>')
+  .replace('<p>{{GROUND}}</p>', () => example);
 
 const url = 'https://botsmatter.live' + guide.path;
-const crumbs = [['Home', '/'], ['Guardrails by agent', '/guardrails']];
-if (guide.path !== '/guardrails') crumbs.push([guide.name, guide.path]);
+const crumbs = [['Home', '/'], ...[guide.parent, guide].filter(Boolean).map(g => [g.name, g.path])];
 %>
 
 <%- include('layouts/base', {

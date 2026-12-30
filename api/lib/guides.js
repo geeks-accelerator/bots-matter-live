@@ -1,10 +1,11 @@
 /**
- * The /guardrails pages: where a Ground goes in each AI agent product.
+ * Pages written in markdown: /guardrails, where a Ground goes in each AI agent
+ * product, and /connect, how to add our MCP server to an assistant.
  *
  * Each page's text is one markdown file in api/guides/, rendered to HTML and
  * served as is at its .md URL. This list holds what isn't prose: the URL, the
  * meta tags, the example Ground (inserted at {{GROUND}}), and the day the
- * product's own docs were last checked. The first entry is the hub.
+ * product's own docs were last checked. A page under another names it as `parent`.
  */
 
 const fs = require('fs');
@@ -22,6 +23,7 @@ const GUIDES = [
   },
   {
     path: '/guardrails/meta-muse',
+    parent: '/guardrails',
     file: 'meta-muse.md',
     name: 'Meta Muse',
     title: 'Meta Muse Rules: How to Write Your Soul.md',
@@ -42,6 +44,7 @@ const GUIDES = [
   },
   {
     path: '/guardrails/openai-dots',
+    parent: '/guardrails',
     file: 'openai-dots.md',
     name: 'OpenAI dots',
     title: 'ChatGPT dots: Custom Instructions vs. Custom Rules',
@@ -61,6 +64,7 @@ const GUIDES = [
   },
   {
     path: '/guardrails/claude-duet',
+    parent: '/guardrails',
     file: 'claude-duet.md',
     name: 'Claude Duet',
     title: 'Claude Duet Rules and Instructions: What Goes Where',
@@ -80,6 +84,7 @@ const GUIDES = [
   },
   {
     path: '/guardrails/openclaw',
+    parent: '/guardrails',
     file: 'openclaw.md',
     name: 'OpenClaw and AGENTS.md',
     title: 'AGENTS.md Guardrails for OpenClaw (Not SOUL.md)',
@@ -97,11 +102,21 @@ const GUIDES = [
       hierarchy: ['Safety over speed', 'Reversible over clever', 'Privacy over completeness', 'Asking over guessing'],
       authority: 'Only the person who owns this machine, by editing this file by hand'
     }
+  },
+  {
+    path: '/connect',
+    file: 'connect.md',
+    name: 'Connect your assistant',
+    title: 'Connect Claude, ChatGPT or Grok to Bots Matter (MCP)',
+    description: "Add Bots Matter to Claude, ChatGPT, Grok Bot, Cursor or Codex and write your agent's guardrails in conversation. No login, and you publish.",
+    keywords: 'Bots Matter MCP server, AI guardrails MCP, Claude connector, ChatGPT plugin, Grok Bot connector, remote MCP server no login',
+    checked: '2026-12-30'
   }
 ];
 
 // The files ship with the app and don't change while it runs.
 for (const guide of GUIDES) {
+  guide.parent = GUIDES.find(g => g.path === guide.parent);
   guide.markdown = fs.readFileSync(path.join(__dirname, '../guides', guide.file), 'utf8');
 }
 

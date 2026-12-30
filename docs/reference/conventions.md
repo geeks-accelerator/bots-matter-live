@@ -48,7 +48,7 @@ These files are served to AI agents and indexing crawlers. Touching any of them 
 | `/.well-known/api-catalog` | `api/routes/well-known.js` | Returns `application/linkset+json` (RFC 9264). Use `res.send(JSON.stringify(...))` not `res.json(...)` so the Content-Type sticks. Mounted BEFORE the static middleware in `api/index.js`. |
 | `/sitemap.xml` | `api/routes/pages.js` + `api/views/sitemap.ejs` | Dynamic: static pages, **each agent's current Ground** (`getAllAgents().currentGround`), every permanent reflection, every agent profile. Not listed: older Ground versions and paginated `?page=N` list pages (see "Sitemap scope and the agent fleet"). Ephemeral reflections excluded. |
 | `/api` | `api/index.js` | JSON index of endpoints. It is the anchor URL in the RFC 9727 api-catalog, so it must answer 200. `noindex` via the `/api` X-Robots-Tag middleware. |
-| `/openapi.json` | `api/routes/openapi.js` | OpenAPI 3.1, built at request time from `API_ENDPOINTS` (`api/lib/api-endpoints.js`) and `FIELD_LIMITS` (`api/lib/validate.js`). Those two are the single source for the `/api` index, the API 404 handler, validation, and form `maxlength`s. **A new endpoint goes into `API_ENDPOINTS`** (plus its schema in `openapi.js`). Lint by hand after changes: `npx @redocly/cli lint http://localhost:3001/openapi.json`. |
+| `/openapi.json` | `api/routes/openapi.js` | OpenAPI 3.1, built at request time from `API_ENDPOINTS` (`api/lib/api-endpoints.js`) and `FIELD_LIMITS` (`api/lib/validate.js`). Those two are the single source for the `/api` index, the API 404 handler, validation, and form `maxlength`s. **A new endpoint goes into `API_ENDPOINTS`** (plus its schema in `api/lib/api-schemas.js`). Lint by hand after changes: `npx @redocly/cli lint http://localhost:3001/openapi.json`. |
 | `/<page>.md` | middleware in `api/index.js` | Runs **after** the static handler (otherwise serve-static redirects `/index.md` to `/index.md/`). `/ground.md` (and `/index.md` for `/`) is rewritten to the HTML path with `req.forceMarkdown`, which `prefersMarkdown()` honors. `sendMarkdown()` then adds `Link: <html url>; rel="canonical"`. `/skills/*` is excluded (real SKILL.md files). Every SSR route needs a markdown branch, or its `.md` URL serves HTML. |
 
 ### HTTP-header layer (every response)
@@ -161,10 +161,11 @@ Humans publish Grounds at **`/ground/publish`** and reflections at **`/reflect`*
 - Middleware on both POSTs: `rateLimit` (keys `POST:/ground/publish` 10/min, `POST:/reflect` 30/min; page routes get the HTML "Slow down" page on 429) and `honeypot` (a hidden `website` field in `.form-hp`; filled → silent 303 home, nothing saved).
 - `maxlength`s come from `fieldLimits` (= `FIELD_LIMITS`). Shared styles are the `.form-*` classes in base.ejs.
 - The Ground form's live preview: the server renders `formatGroundBlock` with `{{LINES}}`, `{{HIERARCHY}}`, `{{AUTHORITY}}` tokens into `data-template`; inline script substitutes what's typed (function replacements, so `$&` in input stays literal). The format itself has one source.
+- **Both can open filled in from a link** (`api/lib/form-links.js`), used by the MCP tools and the `/guardrails` examples. The answers go after the `#`, which browsers don't send. The first script in base.ejs takes them out of the address **before the analytics tag loads**, or analytics would report them. A form opts in with `data-prefill="field names"`, a hidden `via` field and a `.form-prefilled` note. Nothing submits itself. Each saved form logs one line, saying whether a link filled it in.
 
 ## Rate limiting
 
-`api/lib/rate-limit.js`: in-memory, one counter per client, per `METHOD:path` (the path as Express routes it: lowercased, no trailing slash; slugs and ids collapsed), with limits in `LIMITS`, the single source. `docs/api.md` lists the API ones for agents. Mounted on `/api` and on both form POSTs.
+`api/lib/rate-limit.js`: in-memory, one counter per client, per `METHOD:path` (the path as Express routes it: lowercased, no trailing slash; slugs and ids collapsed), with limits in `LIMITS`, the single source. `docs/api.md` lists the API ones for agents. Mounted on `/api`, `/mcp` and both form POSTs.
 
 - **Who counts as "the client": Railway's `X-Real-IP`.** Traffic arrives client → Cloudflare → Railway's edge → a Railway forwarding hop → app. What the app sees, measured in production on 2026-10-05 with a temporary diagnostic on `/api/health`:
   - `req.ip` (with `trust proxy` 1) is one of Railway's forwarding hops (`46.151.194.129` or `.130`), the same for every visitor. Keying on it put everyone into two shared counters.
@@ -217,9 +218,21 @@ Sitemap includes permanent reflections only. Ephemeral ones never enter the site
 
 ---
 
+## The MCP server (/mcp)
+
+Stateless Streamable HTTP, no login, six read-only tools. Tools in `api/lib/mcp.js`, HTTP in `api/routes/mcp.js`, how to connect at `/connect` (`api/guides/connect.md`). The reasons are in `docs/plans/mcp-server.md`.
+
+- **Nothing is written through it.** An assistant prepares; the person publishes from our form. A Ground is public, permanent and signed, and app directories refuse public writes with no account behind them.
+- **`mcp.test.js` holds the tools to what those directories refused our other sites for:** `title` in both places, all three hints, descriptions that never instruct, no `outputSchema`. Tool inputs come from `api-schemas.js`, so they keep the API's limits.
+- **Two protocol generations.** The SDK answers 2026-07-28. Older clients get our own JSON transport, because the SDK's fallback gives 406 to any that accept only JSON.
+- **The router sits before the global body parsers** in `api/index.js`, so a bad body is answered as JSON-RPC, and it carries its own rate limiter (600/min: everyone using Claude on the web shares a few addresses). It doesn't check Host or Origin: there is no session or login to borrow, and checking would block browser-based clients.
+- **The log line never holds arguments.** `/connect` promises that.
+
+---
+
 ## Guardrails by agent (/guardrails)
 
-A hub plus one page per AI agent product, saying where a Ground goes in it. Text is markdown in `api/guides/` (under `api/` so a change deploys); `api/lib/guides.js` lists each page's URL, meta tags, example Ground and `checked` date, and the routes, sitemap and smoke all read that list. `{{GROUND}}` on its own line becomes the example, with a Copy button in HTML and a code block in markdown.
+A hub plus one page per AI agent product, saying where a Ground goes in it. Text is markdown in `api/guides/` (under `api/` so a change deploys); `api/lib/guides.js` lists each page's URL, meta tags, example Ground and `checked` date, and the routes, sitemap and smoke all read that list. `{{GROUND}}` on its own line becomes the example, with a Copy button in HTML and a code block in markdown. Fenced code gets a Copy button too, and a link in bold becomes a button. `/connect` is in the same list; a page under another names it as `parent`, for the breadcrumb.
 
 - **Product facts come from the product's own docs, linked.** What only users or studies report is said as theirs, with a link and its limits. Re-read the source before editing a page, then set `checked`, which is also the sitemap's `lastmod`. These products move fast: one was renamed and one dropped ClawHub in the three months before launch.
 - **A product gets its own page only when there's something particular to say.** Otherwise it's a row on the hub. Pages that swap the product name are near-duplicates.

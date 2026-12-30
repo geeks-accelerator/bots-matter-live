@@ -21,7 +21,8 @@ const router = express.Router();
 const BASE_URL = process.env.BASE_URL || 'https://botsmatter.live';
 const CLIENT_INFO = 'io.modelcontextprotocol/clientInfo';
 
-const refused = err => console.log(`[${new Date().toISOString()}] mcp refused: ${err.message}`);
+// A parser's message quotes the body, so its type is logged instead.
+const refused = err => console.log(`[${new Date().toISOString()}] mcp refused: ${err.type || err.message}`);
 const modern = createMcpHandler(createServer, { legacy: 'reject', responseMode: 'json', onerror: refused });
 
 const rpcError = (res, status, code, message) =>

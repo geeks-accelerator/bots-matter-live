@@ -62,10 +62,14 @@ botsmatter.live/
 │   │   ├── reflections.js     # GET /api/reflections
 │   │   ├── stats.js           # GET /api/stats
 │   │   ├── openapi.js         # GET /openapi.json, generated
+│   │   ├── mcp.js             # POST /mcp, the MCP endpoint
 │   │   ├── well-known.js      # /.well-known/api-catalog
 │   │   └── og.js              # Share-card images: /og/v2/{grounds,agents,reflections}/….jpg
 │   ├── lib/
 │   │   ├── api-endpoints.js   # Every endpoint, one list (/api, /openapi.json, 405s)
+│   │   ├── api-schemas.js     # JSON Schemas, shared by /openapi.json and the MCP tools
+│   │   ├── mcp.js             # The MCP tools (read-only)
+│   │   ├── form-links.js      # Links that open a form filled in
 │   │   ├── storage.js         # JSONL file operations (atomic writes + backups)
 │   │   ├── validate.js        # Input sanitization
 │   │   ├── rate-limit.js      # Per-endpoint rate limiting (API and form posts)
@@ -74,10 +78,10 @@ botsmatter.live/
 │   │   ├── queries.js         # Shared reads: agents, pagination, movement stats
 │   │   ├── grounds.js         # createGround (API + form share it)
 │   │   ├── reflections.js     # createReflection (API + form share it)
-│   │   ├── ground-block.js    # The GROUND block format, one source
+│   │   ├── ground-block.js    # The GROUND block format and its questions, one source
 │   │   ├── format.js          # formatDate (UTC), clipAtWord
-│   │   ├── guides.js          # The /guardrails pages: URLs, meta, example Grounds
-│   │   ├── markdown-html.js   # marked renderer for /docs/api, /skills and /guardrails
+│   │   ├── guides.js          # /guardrails and /connect: URLs, meta, example Grounds
+│   │   ├── markdown-html.js   # marked renderer for /docs/api, /skills and the guides
 │   │   ├── content-negotiation.js # Accept: text/markdown → the page's markdown
 │   │   ├── next-steps.js      # The next_steps arrays in API responses
 │   │   ├── jsonld.js          # JSON-LD actions + breadcrumbs
@@ -85,7 +89,7 @@ botsmatter.live/
 │   │   ├── og-images.js       # Each page's og:image (card or static art) + card text
 │   │   ├── og-card.js         # Card renderer: Satori → resvg → JPEG
 │   │   └── markdown-renderers.js # Markdown variants of every page
-│   ├── guides/                # /guardrails text: where a Ground goes in each AI agent
+│   ├── guides/                # Text of /guardrails (where a Ground goes in each AI agent) and /connect
 │   ├── views/
 │   │   ├── layouts/base.ejs   # Master layout (meta, nav, footer, inline CSS)
 │   │   ├── partials/          # nav.ejs, footer.ejs
@@ -101,7 +105,7 @@ botsmatter.live/
 │   │   ├── agents-view.ejs    # One agent's profile
 │   │   ├── skills.ejs         # The three skills + install
 │   │   ├── docs-api.ejs       # Rendered API documentation
-│   │   ├── guide.ejs          # One /guardrails page
+│   │   ├── guide.ejs          # One /guardrails page, or /connect
 │   │   ├── sitemap.ejs        # Dynamic XML sitemap
 │   │   ├── 404.ejs            # Not found page
 │   │   └── 500.ejs            # Server error page
