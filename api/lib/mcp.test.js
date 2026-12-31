@@ -35,10 +35,11 @@ const post = (body, headers = {}) => fetch(endpoint, {
   body: typeof body === 'string' ? body : JSON.stringify(body)
 });
 const initialize = { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'raw', version: '1' } } };
-const discover = version => [
-  { jsonrpc: '2.0', id: 1, method: 'server/discover', params: { _meta: { 'io.modelcontextprotocol/protocolVersion': version, 'io.modelcontextprotocol/clientCapabilities': {} } } },
-  { 'mcp-protocol-version': version, 'mcp-method': 'server/discover' }
+const modern = (method, version, params = {}) => [
+  { jsonrpc: '2.0', id: 1, method, params: { ...params, _meta: { 'io.modelcontextprotocol/protocolVersion': version, 'io.modelcontextprotocol/clientCapabilities': {} } } },
+  { 'mcp-protocol-version': version, 'mcp-method': method }
 ];
+const discover = version => modern('server/discover', version);
 
 for (const era of ['legacy', 'modern']) {
   const eraTest = (name, run) => test(`${name} (${era})`, async () => {
@@ -126,6 +127,20 @@ test('a raw 2026-07-28 request is answered, and an unknown version is refused', 
   assert.equal(res.status, 200);
   assert.ok((await res.json()).result.supportedVersions.includes('2026-07-28'));
   assert.equal((await post(...discover('1999-01-01'))).status, 400);
+});
+
+test('no updates are offered, and asking for them is refused at once, not left hanging', async () => {
+  const offered = (await (await post(...discover('2026-07-28'))).json()).result.capabilities;
+  const older = (await (await post(initialize)).json()).result.capabilities;
+  assert.deepEqual([offered.tools.listChanged, older.tools.listChanged], [false, false]);
+  const [body, headers] = modern('subscriptions/listen', '2026-07-28', { notifications: { toolsListChanged: true } });
+  for (const address of [endpoint, `${endpoint}/directory`]) {
+    const res = await fetch(address, {
+      method: 'POST', body: JSON.stringify(body), signal: AbortSignal.timeout(3000),
+      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', ...headers }
+    });
+    assert.ok((await res.json()).error, address);
+  }
 });
 
 test('bodies that are not MCP are refused as MCP', async () => {

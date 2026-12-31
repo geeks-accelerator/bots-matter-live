@@ -28,7 +28,11 @@ const CLIENT_INFO = 'io.modelcontextprotocol/clientInfo';
 
 // A parser's message quotes the body, so its type is logged instead.
 const refused = err => console.log(`[${new Date().toISOString()}] mcp refused: ${err.type || err.message}`);
-const modern = unlisted => createMcpHandler(() => createServer({ unlisted }), { legacy: 'reject', responseMode: 'json', onerror: refused });
+// No subscriptions: the SDK answers one with a stream that never ends, and the
+// route below sends whole answers, so Claude's waited 125 seconds and gave up.
+const modern = unlisted => createMcpHandler(() => createServer({ unlisted }), {
+  legacy: 'reject', responseMode: 'json', maxSubscriptions: 0, onerror: refused
+});
 const handlers = { listed: modern(false), unlisted: modern(true) };
 
 const rpcError = (res, status, code, message) =>
@@ -54,19 +58,19 @@ async function serveLegacy(request, parsedBody, unlisted) {
   }
 }
 
-/** One line per request: what was asked and by which app. Never the arguments. */
+/** One line per request, answered or not: what was asked and by which app. Never the arguments. */
 function logRequest(req, res) {
   const message = [req.body].flat()[0] || {};
   const params = message.params || {};
   const client = ((params._meta || {})[CLIENT_INFO] || params.clientInfo || {}).name;
   const tool = message.method === 'tools/call' ? params.name : null;
-  const said = [message.method, tool, /directory/i.test(req.path) && 'unlisted', res.statusCode, `client=${client || '-'}`, `ua=${req.get('user-agent') || '-'}`];
+  const said = [message.method, tool, /directory/i.test(req.path) && 'unlisted', res.writableFinished ? res.statusCode : 'unanswered', `client=${client || '-'}`, `ua=${req.get('user-agent') || '-'}`];
   const line = said.filter(Boolean).map(s => String(s).replace(/\s+/g, ' ').slice(0, 80)).join(' ');
   console.log(`[${new Date().toISOString()}] mcp ${line}`);
 }
 
 router.post(['/', '/directory'], rateLimit, express.json({ limit: '64kb', type: () => true }), async (req, res) => {
-  res.on('finish', () => logRequest(req, res));
+  res.on('close', () => logRequest(req, res));
   // An older client may send several calls in one body, so count the calls.
   const publishing = [req.body].flat().filter(m => m?.method === 'tools/call' && PUBLISHING.has(m.params?.name)).length;
   if (publishing && limitPublishing(req, res, publishing)) return;

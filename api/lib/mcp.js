@@ -191,7 +191,12 @@ function answer(tool, args, options) {
  */
 function createServer({ unlisted = false } = {}) {
   const info = unlisted ? { ...SERVER_INFO, description: UNLISTED_DESCRIPTION } : SERVER_INFO;
-  const server = new McpServer(info, { instructions: unlisted ? UNLISTED_INSTRUCTIONS : INSTRUCTIONS });
+  const server = new McpServer(info, {
+    instructions: unlisted ? UNLISTED_INSTRUCTIONS : INSTRUCTIONS,
+    // The tools only change with a deploy, so there is no news to subscribe to.
+    // The SDK offers it unless told not to.
+    capabilities: { tools: { listChanged: false } }
+  });
   for (const tool of unlisted ? unlistedTools : listed) {
     server.registerTool(tool.name, {
       title: tool.title,
